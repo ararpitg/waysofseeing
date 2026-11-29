@@ -1,588 +1,424 @@
 /* Ways of Seeing: Counter-Mapping story map.
-   One page, three Leaflet maps, each driven by narrative cards as they scroll past.
-   Map 1 (From Above): Sentinel-2 / Esri imagery, free zoom: the "god trick", on purpose.
-   Map 2 (The Camera): films at district scale over muted imagery, coloured by theme or funder.
-   Map 3 (Overlaps):   no tiles; state figures, mining, movements, and films on paper.
-   Data: assets/data/jharkhand-districts.geojson, jharkhand-extraction.json, films-map.json
-   (films-map.json is built by _tools/build-films-map.py from the catalog and film-places.json).
-   Maps 2 and 3 never go finer than a district. */
+   Three Leaflet maps driven by narrative cards as they scroll past.
+   Map 1, The Counted:   the state's category (Census ST share, Fifth Schedule) and the TRI's films, one per tribe. Paper, no tiles.
+   Map 2, The Extracted: capital's map (IBM minerals, companies by district) over Sentinel-2 / Esri imagery, with free zoom.
+   Map 3, The Witnessed: every film in the collection by maker, institutions, screenings, and the overlap with Maps 1 and 2. Paper, no tiles.
+   Data: jharkhand-districts.geojson, jharkhand-extraction.json, corporations.json, films-map.json (movements),
+         films-all.json and screenings.json (built by _tools/build-films-all.py from the film dataset).
+   Maps 1 and 3 never go finer than a district. */
 (function () {
   "use strict";
   if (!window.L) return;
-
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var narrow = function () { return window.matchMedia && window.matchMedia("(max-width: 860px)").matches; };
-  var JH_BOUNDS = L.latLngBounds([21.95, 83.3], [25.35, 87.95]);
+  var JH = L.latLngBounds([21.95, 83.3], [25.35, 87.95]);
   var INDIA = L.latLngBounds([6.5, 68.0], [35.6, 97.4]);
   var PAPER = "#efe6d4";
-
-  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var WORDS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
-  var TENS = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
-  function words(n) { if (n < 20) return WORDS[n]; var t = Math.floor(n / 10), u = n % 10; return TENS[t] + (u ? "-" + WORDS[u] : ""); }
-  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-
-  /* ---------- data ---------- */
-  var cache = {};
-  function getJSON(url) { if (!cache[url]) cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }); return cache[url]; }
-  function loadAll() {
-    return Promise.all([getJSON("assets/data/jharkhand-districts.geojson"), getJSON("assets/data/jharkhand-extraction.json"), getJSON("assets/data/films-map.json")])
-      .then(function (r) { return { geo: r[0], ext: r[1], fm: r[2] }; });
-  }
-  var centers = null;
-  function districtCenters(geo) {
-    if (centers) return centers;
-    centers = {};
-    L.geoJSON(geo).eachLayer(function (l) { centers[l.feature.properties.name] = l.getBounds().getCenter(); });
-    return centers;
-  }
-  function boundsOf(geo, names) {
-    var b = null;
-    L.geoJSON(geo, { filter: function (f) { return names.indexOf(f.properties.name) >= 0; } }).eachLayer(function (l) { b = b ? b.extend(l.getBounds()) : L.latLngBounds(l.getBounds().getSouthWest(), l.getBounds().getNorthEast()); });
-    return b;
-  }
-
-  /* ---------- shared map chrome ---------- */
-  function move(map, target, zoomOrOpts) {
-    if (target instanceof L.LatLngBounds) {
-      var o = L.extend({ padding: [24, 24], maxZoom: map.getMaxZoom() }, zoomOrOpts || {});
-      var leg = map.getContainer().parentNode.querySelector(".sm-legend");
-      if (leg && !narrow()) { delete o.padding; o.paddingTopLeft = [Math.min(240, leg.offsetWidth + 24), 20]; o.paddingBottomRight = [20, 20]; }
-      if (narrow()) o.paddingBottomRight = [10, 10];
-      if (reduce) map.fitBounds(target, o); else map.flyToBounds(target, L.extend({ duration: 1.4 }, o));
-    } else {
-      if (reduce) map.setView(target, zoomOrOpts); else map.flyTo(target, zoomOrOpts, { duration: 1.6 });
-    }
-  }
-  function infoPanel(media) {
-    var box = media.querySelector(".sm-info");
-    return {
-      show: function (html) {
-        box.innerHTML = '<button type="button" class="sm-info-close" aria-label="Close">&times;</button>' + html;
-        box.hidden = false;
-        box.querySelector(".sm-info-close").addEventListener("click", function () { box.hidden = true; });
-      },
-      hide: function () { box.hidden = true; }
-    };
-  }
-  function setInteractive(map, on) {
-    ["dragging", "touchZoom", "doubleClickZoom", "boxZoom", "keyboard"].forEach(function (h) { if (map[h]) on ? map[h].enable() : map[h].disable(); });
-  }
-  function wireExpand(media, map, onToggle) {
-    var key = media.querySelector("[data-key]");
-    if (key) key.addEventListener("click", function () { var on = !media.classList.contains("show-key"); media.classList.toggle("show-key", on); key.setAttribute("aria-pressed", String(on)); });
-    var btn = media.querySelector("[data-full]");
-    if (!btn) return;
-    function set(full) {
-      media.classList.toggle("is-full", full);
-      btn.textContent = full ? "Close full screen" : "Expand map";
-      document.body.style.overflow = full ? "hidden" : "";
-      setTimeout(function () { map.invalidateSize(); }, 60);
-      if (onToggle) onToggle(full);
-    }
-    btn.addEventListener("click", function () { set(!media.classList.contains("is-full")); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && media.classList.contains("is-full")) set(false); });
-  }
-
-  /* ---------- story engine ---------- */
-  function story(section, build) {
-    var media = section.querySelector(".sm-media");
-    var steps = Array.prototype.slice.call(section.querySelectorAll(".sm-step"));
-    var ctl = null, pending = null, started = false;
-    function activate(stepEl) {
-      steps.forEach(function (s) { s.classList.toggle("is-active", s === stepEl); });
-      var name = stepEl.getAttribute("data-step");
-      if (ctl) ctl.step(name); else pending = name;
-    }
-    function start() {
-      if (started) return; started = true;
-      build(section, media).then(function (c) {
-        ctl = c;
-        if (window.ResizeObserver) new ResizeObserver(function () { c.map.invalidateSize(); }).observe(media);
-        c.step(pending || steps[0].getAttribute("data-step"));
-      }).catch(function (err) {
-        media.querySelector(".sm-map").innerHTML = '<p style="padding:20px;color:#ece5d6;font-family:sans-serif">The map could not be loaded.</p>';
-        if (window.console) console.warn(err);
-      });
-    }
-    if (!("IntersectionObserver" in window)) { start(); activate(steps[0]); return; }
-    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) start(); }); }, { rootMargin: "100% 0px" }).observe(section);
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) activate(e.target); });
-    }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
-    steps.forEach(function (s) { io.observe(s); });
-  }
-
-  /* =====================================================================
-     MAP 1: From Above
-     ===================================================================== */
-  function buildAbove(section, media) {
-    return loadAll().then(function (d) {
-      var el = media.querySelector(".sm-map");
-      var map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 3, maxZoom: 18, worldCopyJump: false, attributionControl: true });
-      map.attributionControl.setPrefix(false);
-      var s2 = L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg", {
-        maxNativeZoom: 14, maxZoom: 18,
-        attribution: 'Sentinel-2 cloudless 2024 by <a href="https://s2maps.eu" target="_blank" rel="noopener">EOX IT Services GmbH</a> (modified Copernicus Sentinel data 2024)'
-      }).addTo(map);
-      var hi = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-        maxZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community"
-      });
-      L.control.layers({ "Sentinel-2 (10 m, 2024)": s2, "High-resolution imagery (Esri)": hi }, null, { position: "topleft", collapsed: true }).addTo(map);
-      map.fitBounds(INDIA);
-      var hl = [];
-      var districts = L.geoJSON(d.geo, {
-        style: function (f) { var on = hl.indexOf(f.properties.name) >= 0; return { color: on ? "#ffd166" : "#f3ede0", weight: on ? 3 : 1.2, opacity: 0.95, fill: true, fillColor: "#ffd166", fillOpacity: on ? 0.12 : 0.01 }; },
-        onEachFeature: function (f, layer) {
-          layer.bindTooltip(f.properties.name.replace(/ \(.*\)/, ""), { sticky: true, className: "sm-tip-small" });
-          layer.on("mouseover", function () { layer.setStyle({ weight: 2.6, color: "#ffd166" }); });
-          layer.on("mouseout", function () { districts.resetStyle(layer); });
-        }
-      });
-      function highlight(names) { hl = names; districts.setStyle(districts.options.style); }
-      var mobileLocked = narrow();
-      setInteractive(map, !mobileLocked);
-      wireExpand(media, map, function (full) { if (narrow()) setInteractive(map, full); });
-      return {
-        map: map,
-        step: function (name) {
-          if (name === "india") { map.removeLayer(districts); highlight([]); move(map, INDIA); }
-          if (name === "jharkhand") { districts.addTo(map); highlight([]); move(map, JH_BOUNDS); }
-          if (name === "plateau") { districts.addTo(map); highlight(["Lohardaga", "Gumla", "Latehar"]); move(map, boundsOf(d.geo, ["Lohardaga", "Gumla", "Latehar"])); }
-          if (name === "jharia") { districts.addTo(map); highlight(["Dhanbad"]); move(map, L.latLng(23.76, 86.40), 12.5); }
-          if (name === "explore") { districts.addTo(map); highlight([]); move(map, JH_BOUNDS); }
-        }
-      };
-    });
-  }
-
-  /* =====================================================================
-     MAP 2: Where the Camera Went
-     ===================================================================== */
-  var DECADES = ["1990s", "2000s", "2010s", "2020s"];
-  function decadeOf(f) { return f.year ? String(f.year).slice(0, 3) + "0s" : null; }
-  function thumbHTML(f, cls) { return f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" loading="lazy"' + (cls ? ' class="' + cls + '"' : "") + ">" : ""; }
-
-  function filmInfoHTML(fm, f) {
-    var th = fm.themes[f.theme], fu = fm.funders[f.funder];
-    var where = f.districts.length ? f.districts.map(function (n) { return n.replace(/ \(.*\)/, ""); }).join(", ") + " district" + (f.districts.length > 1 ? "s" : "") : "";
-    var beyond = f.points && f.points.length ? f.points.map(function (p) { return p.name; }).join("; ") : (f.beyond || "");
-    var inst = f.institution ? fm.institutions.filter(function (i) { return i.key === f.institution; })[0] : null;
-    var links = [];
-    if (f.url) links.push('<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.urlLabel || "Watch") + "</a>");
-    if (f.catalog) links.push('<a href="' + esc(f.catalog) + '">Catalog record</a>');
-    return thumbHTML(f) +
-      "<h4>" + esc(f.title) + (f.year ? " (" + esc(f.year) + ")" : "") + "</h4>" +
-      '<span class="sm-meta">' + esc(f.creator || fm.groups[f.group]) + "</span>" +
-      '<span class="sm-tag" style="background:' + th.color + '">' + esc(th.label) + "</span>" +
-      '<span class="sm-tag" style="background:' + fu.color + '">' + esc(fu.label) + "</span>" +
-      "<p>" + esc(f.description || "") + "</p>" +
-      (where ? '<span class="sm-meta">Placed at: ' + esc(where) + (f.provisional ? ' <span class="sm-prov">provisional</span>' : "") + "</span>" : "") +
-      (beyond ? '<span class="sm-meta">Beyond Jharkhand: ' + esc(beyond) + "</span>" : "") +
-      (inst ? '<span class="sm-meta">Funded or commissioned by: ' + esc(inst.name) + "</span>" : "") +
-      (!where && !beyond ? '<span class="sm-meta">Not placed on the map: no district named in the film&rsquo;s record yet.</span>' : "") +
-      (links.length ? '<div class="sm-links">' + links.join("") + "</div>" : "");
-  }
-
-  function buildCamera(section, media) {
-    return loadAll().then(function (d) {
-      var fm = d.fm, C = districtCenters(d.geo);
-      var el = media.querySelector(".sm-map");
-      media.classList.add("sm-muted");
-      var map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 4, maxZoom: 9, attributionControl: true, maxBounds: L.latLngBounds([0, 60], [40, 105]) });
-      map.attributionControl.setPrefix(false);
-      L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg", {
-        maxZoom: 9, attribution: 'Sentinel-2 cloudless 2024 by <a href="https://s2maps.eu" target="_blank" rel="noopener">EOX</a>; districts: DataMeet'
-      }).addTo(map);
-      map.fitBounds(L.latLngBounds([10.5, 76], [28.5, 96]));
-      L.geoJSON(d.geo, { style: { color: "#f3ede0", weight: 0.8, opacity: 0.55, fill: false }, interactive: false }).addTo(map);
-      var info = infoPanel(media);
-      var legend = media.querySelector("[data-legend]");
-
-      var state = { mode: "theme", themes: null, group: null, decade: null, arcs: false, inst: false, flows: false };
-      var marks = [];   // {f, base: LatLng, m}
-      var filmsLayer = L.layerGroup().addTo(map), arcLayer = L.layerGroup(), instLayer = L.layerGroup(), flowLayer = L.layerGroup();
-
-      fm.films.forEach(function (f) {
-        var spots = [];
-        if (f.districts.length && C[f.districts[0]]) spots.push(C[f.districts[0]]);
-        (f.points || []).forEach(function (p) { spots.push(L.latLng(p.lat, p.lng)); });
-        spots.forEach(function (ll) {
-          var m = L.circleMarker(ll, { radius: 7, weight: 2, fillOpacity: 0.95, className: "sm-film-pt" });
-          var blurb = f.description || ""; if (blurb.length > 120) blurb = blurb.slice(0, 115).replace(/\s+\S*$/, "") + "…";
-          m.bindTooltip(thumbHTML(f) + "<b>" + esc(f.title) + (f.year ? " (" + esc(f.year) + ")" : "") + "</b>" +
-            '<span class="sm-meta">' + esc(fm.groups[f.group]) + " &middot; " + esc(fm.themes[f.theme].label) + "</span>" + esc(blurb),
-            { className: "sm-tip", direction: "auto", opacity: 1 });
-          m.on("click", function (e) { L.DomEvent.stop(e); info.show(filmInfoHTML(fm, f)); });
-          m.addTo(filmsLayer);
-          marks.push({ f: f, base: ll, m: m });
-        });
-      });
-
-      /* spread points that share a place into a small ring, in screen pixels, at every zoom */
-      function layout() {
-        var groups = {};
-        marks.forEach(function (k) { var key = k.base.lat.toFixed(3) + "," + k.base.lng.toFixed(3); (groups[key] = groups[key] || []).push(k); });
-        Object.keys(groups).forEach(function (key) {
-          var g = groups[key], n = g.length;
-          var p0 = map.latLngToLayerPoint(g[0].base);
-          g.forEach(function (k, i) {
-            if (n === 1) { k.m.setLatLng(k.base); return; }
-            var r = 9 + 3 * n, a = (2 * Math.PI * i) / n - Math.PI / 2;
-            k.m.setLatLng(map.layerPointToLatLng(L.point(p0.x + r * Math.cos(a), p0.y + r * Math.sin(a))));
-          });
-        });
-      }
-      map.on("zoomend", layout);
-
-      function visible(f) {
-        if (state.themes && state.themes.indexOf(f.theme) < 0) return false;
-        if (state.group && f.group !== state.group) return false;
-        if (state.decade && decadeOf(f) !== state.decade) return false;
-        return true;
-      }
-      function paint() {
-        marks.forEach(function (k) {
-          var f = k.f, col = state.mode === "funder" ? fm.funders[f.funder].color : fm.themes[f.theme].color, on = visible(f);
-          k.m.setStyle({ color: on ? (f.provisional ? col : "#f3ede0") : "#f3ede0", fillColor: f.provisional ? "#f3ede0" : col,
-            dashArray: f.provisional ? "3 3" : null, opacity: on ? 1 : 0.15, fillOpacity: on ? 0.95 : 0.12, weight: f.provisional ? 2.4 : 1.6 });
-          if (on) k.m.bringToFront();
-        });
-        if (state.arcs) arcLayer.addTo(map); else map.removeLayer(arcLayer);
-        if (state.inst) instLayer.addTo(map); else map.removeLayer(instLayer);
-        if (state.flows) flowLayer.addTo(map); else map.removeLayer(flowLayer);
-        drawLegend();
-      }
-      function drawLegend() {
-        var dict = state.mode === "funder" ? fm.funders : fm.themes, rows = [];
-        Object.keys(dict).forEach(function (k) { rows.push('<span><i class="dot" style="background:' + dict[k].color + '"></i>' + esc(dict[k].label) + "</span>"); });
-        rows.push('<span><i class="hollow"></i>District still to be confirmed</span>');
-        if (state.inst) rows.push('<span><i style="background:#262422"></i>Funder or venue (click)</span><span class="sm-meta">Off the map: Adivasi-Koordination, Germany; UCLA Library, Los Angeles</span>');
-        if (state.arcs) rows.push('<span><i style="background:none;border:0;border-top:2px dashed #7fd1c7;height:0"></i>Migration</span>');
-        legend.innerHTML = "<strong>" + (state.mode === "funder" ? "Who paid for the camera" : "What the film is about") + "</strong>" + rows.join("");
-      }
-
-      /* migration arcs from Ranchi */
-      var origin = C["Ranchi"];
-      function arc(a, b) {
-        var pts = [], mx = (a.lat + b.lat) / 2, my = (a.lng + b.lng) / 2, dx = b.lng - a.lng, dy = b.lat - a.lat;
-        var cx = mx - dx * 0.18, cy = my + dy * 0.18;
-        cx = mx + (-dy) * 0.25; cy = my + dx * 0.25;
-        for (var t = 0; t <= 1.0001; t += 0.05) {
-          var u = 1 - t;
-          pts.push([u * u * a.lat + 2 * u * t * cx + t * t * b.lat, u * u * a.lng + 2 * u * t * cy + t * t * b.lng]);
-        }
-        return pts;
-      }
-      fm.films.filter(function (f) { return f.theme === "migration"; }).forEach(function (f) {
-        (f.points || []).forEach(function (p) {
-          L.polyline(arc(origin, L.latLng(p.lat, p.lng)), { color: "#7fd1c7", weight: 2, dashArray: "6 6", opacity: 0.9, interactive: false }).addTo(arcLayer);
-        });
-      });
-
-      /* institutions: squares; funding flows to the films they paid for */
-      var instMarks = [];
-      function layoutInst() {
-        var groups = {};
-        instMarks.forEach(function (k) { var key = Math.round(k.base.lat * 2) + "," + Math.round(k.base.lng * 2); (groups[key] = groups[key] || []).push(k); });
-        Object.keys(groups).forEach(function (key) {
-          var g = groups[key], n = g.length, p0 = map.latLngToLayerPoint(g[0].base);
-          g.forEach(function (k, i) {
-            if (n === 1) { k.m.setLatLng(k.base); return; }
-            k.m.setLatLng(map.layerPointToLatLng(L.point(p0.x + (i - (n - 1) / 2) * 20, p0.y)));
-          });
-        });
-      }
-      map.on("zoomend", layoutInst);
-      fm.institutions.forEach(function (inst) {
-        var col = fm.funders[inst.kind] ? fm.funders[inst.kind].color : "#262422";
-        var funded = fm.films.filter(function (f) { return f.institution === inst.key; });
-        var mk = L.marker([inst.lat, inst.lng], { icon: L.divIcon({ className: "", html: '<div class="sm-inst" style="background:' + col + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), keyboard: true, title: inst.name });
-        mk.bindTooltip("<b>" + esc(inst.name) + "</b>" + esc(inst.city), { className: "sm-tip", direction: "top" });
-        mk.on("click", function (e) {
-          L.DomEvent.stop(e);
-          info.show("<h4>" + esc(inst.name) + '</h4><span class="sm-meta">' + esc(inst.city) + "</span><p>" + esc(inst.role) + "</p>" +
-            (funded.length ? '<span class="sm-meta">Films in this collection:</span><ul class="sm-shelf">' + funded.map(function (f) { return '<li><button type="button" class="sm-linkbtn" data-film="' + esc(f.id) + '"><em>' + esc(f.title) + "</em></button></li>"; }).join("") + "</ul>" : "") +
-            (inst.catalog ? '<div class="sm-links"><a href="catalog.html#' + esc(inst.catalog) + '">Catalog record</a></div>' : ""));
-        });
-        mk.addTo(instLayer);
-        instMarks.push({ base: L.latLng(inst.lat, inst.lng), m: mk });
-        funded.forEach(function (f) {
-          var to = f.districts.length && C[f.districts[0]] ? C[f.districts[0]] : (f.points && f.points[0] ? L.latLng(f.points[0].lat, f.points[0].lng) : null);
-          if (to) L.polyline([[inst.lat, inst.lng], to], { color: col, weight: 1.6, opacity: 0.75, dashArray: "2 5", interactive: false }).addTo(flowLayer);
-        });
-      });
-      media.addEventListener("click", function (e) {
-        var b = e.target.closest && e.target.closest("[data-film]");
-        if (!b) return;
-        var f = fm.films.filter(function (x) { return x.id === b.getAttribute("data-film"); })[0];
-        if (f) info.show(filmInfoHTML(fm, f));
-      });
-
-      /* shelf of unplaced films (in the "memory" card) */
-      var unplaced = fm.films.filter(function (f) { return !f.districts.length && !(f.points && f.points.length); });
-      var shelf = section.querySelector('[data-shelf="unplaced"]');
-      if (shelf) shelf.innerHTML = unplaced.map(function (f) { return '<li><button type="button" class="sm-linkbtn" data-film-open="' + esc(f.id) + '"><em>' + esc(f.title) + "</em></button>" + (f.year ? " (" + esc(f.year) + ")" : "") + ' <span class="sm-meta">' + esc(fm.themes[f.theme].label) + "</span></li>"; }).join("");
-      section.addEventListener("click", function (e) {
-        var b = e.target.closest && e.target.closest("[data-film-open]");
-        if (!b) return;
-        var f = fm.films.filter(function (x) { return x.id === b.getAttribute("data-film-open"); })[0];
-        if (f) info.show(filmInfoHTML(fm, f));
-      });
-
-      /* explore filters */
-      var fbox = section.querySelector('[data-filters="camera"]');
-      if (fbox) {
-        var h = '<span class="sm-verb">Colour by</span><button type="button" class="sm-btn" data-mode="theme" aria-pressed="true">Theme</button><button type="button" class="sm-btn" data-mode="funder" aria-pressed="false">Funder</button>';
-        h += '<span class="sm-verb">Theme</span>' + Object.keys(fm.themes).map(function (k) { return '<button type="button" class="sm-btn" data-theme="' + k + '" aria-pressed="false">' + esc(fm.themes[k].label) + "</button>"; }).join("");
-        h += '<span class="sm-verb">Maker</span>' + Object.keys(fm.groups).map(function (k) { return '<button type="button" class="sm-btn" data-group="' + k + '" aria-pressed="false">' + esc(fm.groups[k]) + "</button>"; }).join("");
-        h += '<span class="sm-verb">Decade</span>' + DECADES.map(function (k) { return '<button type="button" class="sm-btn" data-decade="' + k + '" aria-pressed="false">' + k + "</button>"; }).join("");
-        h += '<span class="sm-verb"></span><button type="button" class="sm-btn" data-reset>Show everything</button>';
-        fbox.innerHTML = h;
-        fbox.addEventListener("click", function (e) {
-          var b = e.target.closest("button"); if (!b) return;
-          if (b.hasAttribute("data-mode")) { state.mode = b.getAttribute("data-mode"); state.inst = state.flows = state.mode === "funder"; }
-          if (b.hasAttribute("data-theme")) { var t = b.getAttribute("data-theme"); var cur = state.themes || []; var i = cur.indexOf(t); if (i >= 0) cur.splice(i, 1); else cur.push(t); state.themes = cur.length ? cur : null; state.arcs = !!(state.themes && state.themes.indexOf("migration") >= 0); }
-          if (b.hasAttribute("data-group")) { var g = b.getAttribute("data-group"); state.group = state.group === g ? null : g; }
-          if (b.hasAttribute("data-decade")) { var dd = b.getAttribute("data-decade"); state.decade = state.decade === dd ? null : dd; }
-          if (b.hasAttribute("data-reset")) { state.themes = state.group = state.decade = null; state.arcs = false; }
-          syncFilters(); paint();
-        });
-      }
-      function syncFilters() {
-        if (!fbox) return;
-        fbox.querySelectorAll("[data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === state.mode)); });
-        fbox.querySelectorAll("[data-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(!!(state.themes && state.themes.indexOf(b.getAttribute("data-theme")) >= 0))); });
-        fbox.querySelectorAll("[data-group]").forEach(function (b) { b.setAttribute("aria-pressed", String(state.group === b.getAttribute("data-group"))); });
-        fbox.querySelectorAll("[data-decade]").forEach(function (b) { b.setAttribute("aria-pressed", String(state.decade === b.getAttribute("data-decade"))); });
-      }
-
-      function fitTo(extra) {
-        var b = L.latLngBounds(JH_BOUNDS.getSouthWest(), JH_BOUNDS.getNorthEast());
-        (extra || []).forEach(function (ll) { b.extend(ll); });
-        move(map, b, { padding: [30, 30] });
-      }
-      var P = {}; fm.films.forEach(function (f) { (f.points || []).forEach(function (p) { P[p.key] = L.latLng(p.lat, p.lng); }); });
-
-      setInteractive(map, !narrow());
-      wireExpand(media, map, function (full) { if (narrow()) setInteractive(map, full); });
-      layout(); layoutInst(); paint();
-
-      return {
-        map: map,
-        step: function (name) {
-          info.hide();
-          if (name === "all") { L.extend(state, { mode: "theme", themes: null, group: null, decade: null, arcs: true, inst: false, flows: false }); move(map, L.latLngBounds([10.5, 76], [28.5, 96]), { padding: [16, 16] }); }
-          if (name === "extraction") { L.extend(state, { mode: "theme", themes: ["extraction"], arcs: false, inst: false, flows: false }); fitTo([P.rourkela]); }
-          if (name === "displacement") { L.extend(state, { mode: "theme", themes: ["displacement", "selfrule"], arcs: false, inst: false, flows: false }); fitTo([P.rayagada, P.jagdalpur]); }
-          if (name === "memory") { L.extend(state, { mode: "theme", themes: ["memory"], arcs: false, inst: false, flows: false }); fitTo([]); }
-          if (name === "migration") { L.extend(state, { mode: "theme", themes: ["migration"], arcs: true, inst: false, flows: false }); fitTo([P.jalpaiguri, P.dibrugarh, P.andaman]); }
-          if (name === "funders") { L.extend(state, { mode: "funder", themes: null, arcs: false, inst: true, flows: true }); move(map, L.latLngBounds([12, 72], [29, 89]), { padding: [16, 16] }); }
-          if (name === "explore") { L.extend(state, { themes: null, group: null, decade: null, arcs: false }); state.inst = state.flows = state.mode === "funder"; move(map, L.latLngBounds([10.5, 72], [29, 96]), { padding: [16, 16] }); }
-          syncFilters(); paint();
-        }
-      };
-    });
-  }
-
-  /* full film list under Map 2, grouped by theme */
-  function filmList(fm) {
-    var box = document.getElementById("sm-films-all");
-    if (!box) return;
-    var html = "<h3>Every film on this map</h3>";
-    Object.keys(fm.themes).forEach(function (k) {
-      var fs = fm.films.filter(function (f) { return f.theme === k; });
-      if (!fs.length) return;
-      html += "<details><summary>" + esc(fm.themes[k].label) + " (" + fs.length + ")</summary>" + fs.map(function (f) {
-        var links = [];
-        if (f.url) links.push('<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.urlLabel || "Watch") + "</a>");
-        if (f.catalog) links.push('<a href="' + esc(f.catalog) + '">Catalog record</a>');
-        return '<div class="sm-filmrow">' + (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" loading="lazy">' : '<span class="sm-noimg"></span>') +
-          "<div><b>" + esc(f.title) + "</b>" + (f.year ? " (" + esc(f.year) + ")" : "") + '<span class="sm-meta">' + esc(f.creator || fm.groups[f.group]) + " &middot; " + esc(fm.funders[f.funder].label) + "</span>" +
-          "<p>" + esc(f.description || "") + "</p>" + (links.length ? '<div class="sm-links">' + links.join("") + "</div>" : "") + "</div></div>";
-      }).join("") + "</details>";
-    });
-    box.innerHTML = html;
-  }
-
-  /* =====================================================================
-     MAP 3: Where It All Overlaps
-     ===================================================================== */
   var BASES = {
     st: { label: "Scheduled Tribe population (% of district, Census 2011)", key: "st_pct", stops: [10, 20, 30, 40, 50, 60], colors: ["#efe6d4", "#e4c9a6", "#d6a57a", "#c37f53", "#a4502f", "#7a3520", "#4e1f12"] },
     forest: { label: "Forest cover (% of area, ISFR 2023)", key: "forest_pct", stops: [10, 20, 30, 40, 50], colors: ["#efe9d8", "#d3dcb5", "#a9c08a", "#7a9f63", "#4f7a45", "#2f5530"] }
   };
+  var KIND_COLOR = { steel: "#3f5f73", "iron ore": "#7a3520", coal: "#262422", bauxite: "#b05a2f", uranium: "#6a8a2f", copper: "#b07a1a", power: "#5a4f8a" };
+
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var W = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+  var T = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+  function words(n) { if (n < 20) return W[n]; if (n < 100) return T[Math.floor(n / 10)] + (n % 10 ? "-" + W[n % 10] : ""); var h = Math.floor(n / 100), r = n % 100; return W[h] + " hundred" + (r ? " and " + words(r) : ""); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function short(n) { return String(n || "").replace(/ \(.*\)/, ""); }
   function shade(v, cfg) { if (v == null || v === "") return "#cfc3ab"; for (var i = 0; i < cfg.stops.length; i++) if (v < cfg.stops[i]) return cfg.colors[i]; return cfg.colors[cfg.colors.length - 1]; }
 
-  function buildOverlap(section, media) {
+  /* ---------- data ---------- */
+  var cache = {};
+  function getJSON(u) { if (!cache[u]) cache[u] = fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); return cache[u]; }
+  function loadAll() {
+    var f = ["jharkhand-districts.geojson", "jharkhand-extraction.json", "corporations.json", "films-map.json", "films-all.json", "screenings.json"];
+    return Promise.all(f.map(function (x) { return getJSON("assets/data/" + x); })).then(function (r) {
+      return { geo: r[0], ext: r[1], corp: r[2], fm: r[3], fa: r[4], scr: r[5] };
+    });
+  }
+  var CENTERS = null;
+  function centers(geo) { if (CENTERS) return CENTERS; CENTERS = {}; L.geoJSON(geo).eachLayer(function (l) { CENTERS[l.feature.properties.name] = l.getBounds().getCenter(); }); return CENTERS; }
+  function boundsOf(geo, names) { var b = null; L.geoJSON(geo, { filter: function (f) { return names.indexOf(f.properties.name) >= 0; } }).eachLayer(function (l) { b = b ? b.extend(l.getBounds()) : L.latLngBounds(l.getBounds().getSouthWest(), l.getBounds().getNorthEast()); }); return b; }
+  function mined(ext, n) { var x = ext.districts[n]; return !!(x && x.mined.filter(function (m) { return m !== "stone"; }).length); }
+
+  /* ---------- chrome ---------- */
+  function move(map, target, z) {
+    if (target instanceof L.LatLngBounds) {
+      var o = L.extend({ padding: [24, 24], maxZoom: map.getMaxZoom() }, z || {});
+      var leg = map.getContainer().parentNode.querySelector(".sm-legend");
+      if (leg && leg.innerHTML && !narrow()) { delete o.padding; o.paddingTopLeft = [20, 48]; o.paddingBottomRight = [20, Math.min(leg.offsetHeight + 24, map.getSize().y * 0.45)]; }
+      if (reduce) map.fitBounds(target, o); else map.flyToBounds(target, L.extend({ duration: 1.3 }, o));
+    } else { if (reduce) map.setView(target, z); else map.flyTo(target, z, { duration: 1.5 }); }
+  }
+  function infoPanel(media) {
+    var box = media.querySelector(".sm-info");
+    return {
+      show: function (h) { box.innerHTML = '<button type="button" class="sm-info-close" aria-label="Close">&times;</button>' + h; box.hidden = false; box.querySelector(".sm-info-close").addEventListener("click", function () { box.hidden = true; }); },
+      hide: function () { box.hidden = true; }
+    };
+  }
+  function setInteractive(map, on) { ["dragging", "touchZoom", "doubleClickZoom", "boxZoom", "keyboard"].forEach(function (h) { if (map[h]) on ? map[h].enable() : map[h].disable(); }); }
+  function wireChrome(media, map) {
+    var key = media.querySelector("[data-key]");
+    if (key) key.addEventListener("click", function () { var on = !media.classList.contains("show-key"); media.classList.toggle("show-key", on); key.setAttribute("aria-pressed", String(on)); });
+    var btn = media.querySelector("[data-full]");
+    function set(full) {
+      media.classList.toggle("is-full", full); btn.textContent = full ? "Close full screen" : "Expand map";
+      document.body.style.overflow = full ? "hidden" : ""; setTimeout(function () { map.invalidateSize(); }, 60);
+      if (narrow()) setInteractive(map, full);
+    }
+    if (btn) btn.addEventListener("click", function () { set(!media.classList.contains("is-full")); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && media.classList.contains("is-full")) set(false); });
+    setInteractive(map, !narrow());
+  }
+  function paperMap(el, extra) {
+    return L.map(el, L.extend({ scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 6, maxZoom: 9, attributionControl: false, maxBounds: JH.pad(0.6) }, extra || {}));
+  }
+  function legendRows(cfg) {
+    var r = ["<strong>" + esc(cfg.label) + "</strong>"];
+    cfg.colors.forEach(function (c, i) { var lo = i ? cfg.stops[i - 1] : 0, hi = cfg.stops[i]; r.push('<span><i style="background:' + c + '"></i>' + (hi === undefined ? lo + "%+" : lo + "&ndash;" + hi + "%") + "</span>"); });
+    return r.join("");
+  }
+  function scheduleLegend() { return '<span><i style="background:none;border:2.5px solid #262422"></i>Wholly Scheduled Area</span><span><i style="background:none;border:2px dashed #262422"></i>Partly Scheduled Area</span>'; }
+  function districtTip(layer, f) { layer.bindTooltip(short(f.properties.name), { sticky: true, className: "sm-tip-small" }); }
+
+  /* ---------- story engine ---------- */
+  function story(section, build) {
+    var media = section.querySelector(".sm-media"), steps = [].slice.call(section.querySelectorAll(".sm-step")), ctl = null, pending = null, started = false;
+    function activate(s) { steps.forEach(function (x) { x.classList.toggle("is-active", x === s); }); var n = s.getAttribute("data-step"); if (ctl) ctl.step(n); else pending = n; }
+    function start() {
+      if (started) return; started = true;
+      build(section, media).then(function (c) {
+        ctl = c; if (window.ResizeObserver) new ResizeObserver(function () { c.map.invalidateSize(); }).observe(media);
+        c.step(pending || steps[0].getAttribute("data-step"));
+      }).catch(function (e) { media.querySelector(".sm-map").innerHTML = '<p style="padding:20px;font-family:sans-serif">The map could not be loaded.</p>'; if (window.console) console.warn(e); });
+    }
+    if (!("IntersectionObserver" in window)) { start(); activate(steps[0]); return; }
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) start(); }); }, { rootMargin: "100% 0px" }).observe(section);
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) activate(e.target); }); }, { rootMargin: "-45% 0px -45% 0px" });
+    steps.forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------- film card ---------- */
+  function filmHTML(fa, f) {
+    var mt = fa.maker_types[f.maker_type] || fa.maker_types.unknown, links = [];
+    if (f.url) links.push('<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.urlLabel || "Watch") + "</a>");
+    if (f.catalog) links.push('<a href="' + esc(f.catalog) + '">Catalog record</a>');
+    return (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" loading="lazy">' : "") +
+      "<h4>" + esc(f.title) + (f.year ? " (" + esc(f.year) + ")" : "") + "</h4>" +
+      '<span class="sm-meta">' + esc(f.maker || "Maker to identify") + "</span>" +
+      '<span class="sm-tag" style="background:' + mt.color + '">' + esc(mt.label.split(" (")[0]) + "</span>" +
+      (f.unit ? '<span class="sm-tag" style="background:#5c5346">' + esc(f.unit) + "</span>" : "") +
+      (f.description ? "<p>" + esc(f.description) + "</p>" : "") +
+      (f.districts.length ? '<span class="sm-meta">District: ' + esc(f.districts.map(short).join(", ")) + (f.provisional ? ' <span class="sm-prov">provisional</span>' : "") + "</span>" : "") +
+      (f.community ? '<span class="sm-meta">Community: ' + esc(f.community) + "</span>" : "") +
+      (f.beyond ? '<span class="sm-meta">Beyond Jharkhand: ' + esc(f.beyond) + "</span>" : "") +
+      (f.funder ? '<span class="sm-meta">Funded, commissioned, or shown by: ' + esc(f.funder) + "</span>" : "") +
+      '<span class="sm-meta">Source: ' + esc(f.source) + "</span>" +
+      (links.length ? '<div class="sm-links">' + links.join("") + "</div>" : "");
+  }
+
+  /* =====================================================================
+     MAP 1: The Counted
+     ===================================================================== */
+  function buildCounted(section, media) {
     return loadAll().then(function (d) {
-      var fm = d.fm, ext = d.ext, C = districtCenters(d.geo);
-      var el = media.querySelector(".sm-map");
-      var map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 6, maxZoom: 9, attributionControl: false, maxBounds: JH_BOUNDS.pad(0.6) });
-      map.fitBounds(JH_BOUNDS, { padding: [10, 10] });
-      var info = infoPanel(media), legend = media.querySelector("[data-legend]");
-      var S = { base: "none", schedule: true, extract: false, resist: false, films: false, overlap: false };
-
-      /* overlap: Scheduled Area + mining reported + a movement or a film */
-      var moveBy = {}, filmBy = {};
-      fm.movements.forEach(function (m) { m.districts.forEach(function (n) { (moveBy[n] = moveBy[n] || []).push(m); }); });
-      fm.films.forEach(function (f) { f.districts.forEach(function (n) { (filmBy[n] = filmBy[n] || []).push(f); }); });
-      var overlap = d.geo.features.filter(function (f) {
-        var p = f.properties, x = ext.districts[p.name];
-        return (p.scheduled === "full" || p.scheduled === "partial") && x && x.mined.length && (moveBy[p.name] || filmBy[p.name]);
-      }).map(function (f) { return f.properties.name; });
-      var ol = section.querySelector("[data-overlap-list]");
-      if (ol) ol.textContent = cap(words(overlap.length)) + " districts: " + overlap.map(function (n) { return n.replace(/ \(.*\)/, ""); }).join(", ") + ".";
-
-      function districtInfo(p) {
-        var x = ext.districts[p.name] || { mined: [], coalfields: [], occur: [] };
-        var sched = { full: "Wholly a Scheduled Area", partial: "Partly a Scheduled Area", none: "Not a Scheduled Area" }[p.scheduled] || "";
-        var mv = moveBy[p.name] || [], fs = filmBy[p.name] || [];
-        return "<h4>" + esc(p.name) + "</h4>" +
-          '<span class="sm-meta">Scheduled Tribe share ' + esc(p.st_pct) + "% &middot; forest cover " + esc(p.forest_pct) + "% &middot; " + esc(sched) + "</span>" +
-          "<p>" + (x.mined.length ? "<b>Mined:</b> " + esc(x.mined.join(", ")) : "No major mineral reported mined.") + (x.coalfields.length ? "<br><b>Coalfields:</b> " + esc(x.coalfields.join(", ")) : "") + "</p>" +
-          (mv.length ? "<p><b>Movements:</b> " + mv.map(function (m) { return esc(m.name) + " (" + esc(m.when) + ")"; }).join("; ") + "</p>" : "") +
-          (fs.length ? '<span class="sm-meta">Films placed here:</span><ul class="sm-shelf">' + fs.map(function (f) { return "<li><em>" + esc(f.title) + "</em>" + (f.year ? " (" + esc(f.year) + ")" : "") + (f.catalog ? ' &middot; <a href="' + esc(f.catalog) + '">record</a>' : "") + "</li>"; }).join("") + "</ul>" : "") +
-          (overlap.indexOf(p.name) >= 0 ? '<span class="sm-tag" style="background:#a4502f">Overlap</span>' : "");
-      }
-
-      var baseLayer = L.geoJSON(d.geo, {
-        style: function (f) { return { fillColor: S.base === "none" ? PAPER : shade(f.properties[BASES[S.base].key], BASES[S.base]), fillOpacity: 0.9, color: "#262422", weight: 0.7, opacity: 0.6 }; },
+      var map = paperMap(media.querySelector(".sm-map")); map.fitBounds(JH, { padding: [10, 10] });
+      var info = infoPanel(media), legend = media.querySelector("[data-legend]"), S = { base: "st", schedule: false };
+      var base = L.geoJSON(d.geo, {
+        style: function (f) { return { fillColor: shade(f.properties[BASES[S.base].key], BASES[S.base]), fillOpacity: 0.92, color: "#262422", weight: 0.7, opacity: 0.6 }; },
         onEachFeature: function (f, layer) {
-          layer.bindTooltip(f.properties.name.replace(/ \(.*\)/, ""), { sticky: true, className: "sm-tip-small" });
-          layer.on("click", function () { info.show(districtInfo(f.properties)); });
+          districtTip(layer, f);
+          layer.on("click", function () {
+            var p = f.properties, sched = { full: "Wholly a Scheduled Area", partial: "Partly a Scheduled Area", none: "Not a Scheduled Area" }[p.scheduled] || "";
+            info.show("<h4>" + esc(p.name) + "</h4><p>Scheduled Tribe share: " + esc(p.st_pct) + "%<br>Forest cover: " + esc(p.forest_pct) + "%<br>" + esc(sched) + "</p>" + '<span class="sm-meta">Census 2011; Forest Survey of India 2023; Scheduled Areas Order 2007.</span>');
+          });
         }
       }).addTo(map);
-      var schedLayer = L.geoJSON(d.geo, {
-        filter: function (f) { return f.properties.scheduled === "full" || f.properties.scheduled === "partial"; },
-        style: function (f) { return { fill: false, color: "#262422", weight: f.properties.scheduled === "full" ? 2.8 : 1.8, dashArray: f.properties.scheduled === "full" ? null : "6 5", opacity: 0.95 }; },
-        interactive: false
-      });
-      var extractLayer = L.layerGroup();
-      L.geoJSON(d.geo, {
-        filter: function (f) { var x = ext.districts[f.properties.name]; return x && x.mined.length; },
-        style: { fillColor: "#262422", fillOpacity: 0.28, color: "#262422", weight: 0, className: "sm-hatch" }, interactive: false
-      }).addTo(extractLayer);
-      Object.keys(ext.districts).forEach(function (n) {
-        var x = ext.districts[n]; if (!x.mined.length || !C[n]) return;
-        L.marker([C[n].lat + 0.08, C[n].lng], { icon: L.divIcon({ className: "sm-label", html: esc(x.mined.map(function (m) { return ext.symbols[m] || m; }).join(" ")), iconSize: null }), interactive: false }).addTo(extractLayer);
-      });
-      var resistLayer = L.layerGroup();
-      fm.movements.forEach(function (m) {
-        m.districts.forEach(function (n, i) {
-          if (!C[n]) return;
-          var mk = L.marker([C[n].lat - 0.05, C[n].lng - 0.12 + 0.07 * (i % 2)], { icon: L.divIcon({ className: "", html: '<div class="sm-dia' + (m.provisional ? " prov" : "") + '"></div>', iconSize: [13, 13], iconAnchor: [7, 7] }), title: m.name });
-          mk.bindTooltip("<b>" + esc(m.name) + "</b>" + esc(m.when), { className: "sm-tip", direction: "top" });
-          mk.on("click", function (e) {
-            L.DomEvent.stop(e);
-            var fs = (m.films || []).map(function (id) { return fm.films.filter(function (f) { return f.id === id; })[0]; }).filter(Boolean);
-            info.show("<h4>" + esc(m.name) + '</h4><span class="sm-meta">' + esc(m.when) + " &middot; " + esc(m.districts.map(function (x) { return x.replace(/ \(.*\)/, ""); }).join(", ")) + (m.provisional ? ' &middot; <span class="sm-prov">provisional</span>' : "") + "</span><p>" + esc(m.what) + "</p>" +
-              (m.source ? '<span class="sm-meta">Source: ' + esc(m.source) + "</span>" : "") +
-              (fs.length ? '<span class="sm-meta">Films that witness it:</span><ul class="sm-shelf">' + fs.map(function (f) { return "<li><em>" + esc(f.title) + "</em>" + (f.year ? " (" + esc(f.year) + ")" : "") + (f.url ? ' &middot; <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.urlLabel || "watch") + "</a>" : "") + "</li>"; }).join("") + "</ul>" : ""));
-          });
-          mk.addTo(resistLayer);
-        });
-      });
-      var filmLayer = L.layerGroup();
-      var byD = {};
-      fm.films.forEach(function (f) { if (f.districts.length) (byD[f.districts[0]] = byD[f.districts[0]] || []).push(f); });
-      Object.keys(byD).forEach(function (n) {
-        if (!C[n]) return;
-        byD[n].forEach(function (f, i) {
-          var a = (2 * Math.PI * i) / byD[n].length, r = byD[n].length > 1 ? 0.07 : 0;
-          var col = fm.themes[f.theme].color;
-          var m = L.circleMarker([C[n].lat + 0.04 + r * Math.sin(a), C[n].lng + 0.1 + r * Math.cos(a)], { radius: 5, color: f.provisional ? col : "#f3ede0", weight: f.provisional ? 2 : 1.2, fillColor: f.provisional ? "#f3ede0" : col, fillOpacity: 1, dashArray: f.provisional ? "2 2" : null });
-          m.bindTooltip("<b>" + esc(f.title) + "</b>" + (f.year ? esc(f.year) : ""), { className: "sm-tip", direction: "top" });
-          m.on("click", function (e) { L.DomEvent.stop(e); info.show(filmInfoHTML(fm, f)); });
-          m.addTo(filmLayer);
-        });
-      });
-      var overlapLayer = L.geoJSON(d.geo, {
-        filter: function (f) { return overlap.indexOf(f.properties.name) >= 0; },
-        style: { fill: false, color: "#d4552b", weight: 4.5, opacity: 1 }, interactive: false
-      });
-
+      var sched = L.geoJSON(d.geo, { filter: function (f) { return f.properties.scheduled !== "none"; }, interactive: false,
+        style: function (f) { return { fill: false, color: "#262422", weight: f.properties.scheduled === "full" ? 2.8 : 1.8, dashArray: f.properties.scheduled === "full" ? null : "6 5" }; } });
       function apply() {
-        baseLayer.setStyle(baseLayer.options.style);
-        [[schedLayer, S.schedule], [extractLayer, S.extract], [overlapLayer, S.overlap], [resistLayer, S.resist], [filmLayer, S.films]].forEach(function (p) { if (p[1]) p[0].addTo(map); else map.removeLayer(p[0]); });
-        if (S.overlap) overlapLayer.bringToFront();
-        var rows = [];
-        if (S.base !== "none") { var cfg = BASES[S.base]; rows.push("<strong>" + esc(cfg.label) + "</strong>"); cfg.colors.forEach(function (c, i) { var lo = i ? cfg.stops[i - 1] : 0, hi = cfg.stops[i]; rows.push('<span><i style="background:' + c + '"></i>' + (hi === undefined ? lo + "%+" : lo + "&ndash;" + hi + "%") + "</span>"); }); }
-        else rows.push("<strong>Jharkhand, 24 districts</strong>");
-        if (S.schedule) rows.push('<span><i style="background:none;border:2.5px solid #262422"></i>Wholly Scheduled Area</span><span><i style="background:none;border:2px dashed #262422"></i>Partly Scheduled Area</span>');
-        if (S.extract) rows.push('<span><i style="background:rgba(38,36,34,0.35)"></i>Mining reported (IBM 2022)</span>');
-        if (S.resist) rows.push('<span><i class="dia" style="background:#8a2f2f"></i>Movement the films witness</span>');
-        if (S.films) rows.push('<span><i class="dot" style="background:#a4502f"></i>Film (colour = theme)</span>');
-        if (S.overlap) rows.push('<span><i style="background:none;border:3px solid #d4552b"></i>All three overlap</span>');
-        legend.innerHTML = rows.join("");
+        base.setStyle(base.options.style); if (S.schedule) sched.addTo(map); else map.removeLayer(sched);
+        legend.innerHTML = legendRows(BASES[S.base]) + (S.schedule ? scheduleLegend() : "");
         section.querySelectorAll("[data-base]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-base") === S.base)); });
         section.querySelectorAll("[data-layer]").forEach(function (b) { b.setAttribute("aria-pressed", String(!!S[b.getAttribute("data-layer")])); });
       }
       section.querySelectorAll("[data-base]").forEach(function (b) { b.addEventListener("click", function () { S.base = b.getAttribute("data-base"); apply(); }); });
       section.querySelectorAll("[data-layer]").forEach(function (b) { b.addEventListener("click", function () { var k = b.getAttribute("data-layer"); S[k] = !S[k]; apply(); }); });
-
-      setInteractive(map, !narrow());
-      wireExpand(media, map, function (full) { if (narrow()) setInteractive(map, full); });
-      apply();
-      var STEPS = {
-        schedule: { base: "none", schedule: true, extract: false, resist: false, films: false, overlap: false },
-        count: { base: "st", schedule: true, extract: false, resist: false, films: false, overlap: false },
-        extract: { base: "st", schedule: true, extract: true, resist: false, films: false, overlap: false },
-        resist: { base: "st", schedule: true, extract: true, resist: true, films: false, overlap: false },
-        films: { base: "st", schedule: true, extract: true, resist: true, films: true, overlap: false },
-        overlapnow: { base: "none", schedule: true, extract: true, resist: true, films: true, overlap: true },
-        explore: { base: "st", schedule: true, extract: true, resist: true, films: true, overlap: true }
-      };
-      return {
-        map: map,
-        step: function (name) { info.hide(); if (STEPS[name]) { L.extend(S, STEPS[name]); apply(); } move(map, JH_BOUNDS, { padding: [10, 10] }); }
-      };
+      /* TRI shelf: grouped by series (maker and year) */
+      var tri = d.fa.films.filter(function (f) { return f.maker_type === "state" && /Tribal Research Institute|for TRI|TRI \(/.test((f.maker || "") + " " + (f.funder || "")) && f.unit; });
+      var groups = {}; tri.forEach(function (f) { var k = (f.maker || "") + (f.year ? " · " + f.year : ""); (groups[k] = groups[k] || []).push(f); });
+      var shelf = section.querySelector('[data-shelf="tri"]');
+      if (shelf) shelf.innerHTML = Object.keys(groups).map(function (k) {
+        return "<li><b>" + esc(k.replace(" (VCD series; maker not credited)", ", VCD series").replace("Tribal Research Institute", "TRI")) + "</b>: " + groups[k].map(function (f) { return esc(f.title); }).join(", ") + "</li>";
+      }).join("");
+      wireChrome(media, map); apply();
+      var STEPS = { list: { base: "st", schedule: false }, schedule: { base: "st", schedule: true }, tri: { base: "st", schedule: true }, explore: { base: "st", schedule: true } };
+      return { map: map, step: function (n) { info.hide(); if (STEPS[n]) { L.extend(S, STEPS[n]); apply(); } move(map, JH, { padding: [10, 10] }); } };
     });
   }
 
-  /* ---------- page-level wiring ---------- */
-  document.addEventListener("DOMContentLoaded", function () {
-    /* chapter bar: highlight the chapter in view */
-    var links = Array.prototype.slice.call(document.querySelectorAll(".sm-chapters a"));
-    var secs = links.map(function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
-    if ("IntersectionObserver" in window) {
-      var spy = new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          links.forEach(function (a) {
-            var on = a.getAttribute("href") === "#" + e.target.id;
-            a.classList.toggle("active", on);
-            if (on && a.scrollIntoView && narrow()) a.scrollIntoView({ block: "nearest", inline: "center" });
-          });
+  /* =====================================================================
+     MAP 2: The Extracted
+     ===================================================================== */
+  function buildExtracted(section, media) {
+    return loadAll().then(function (d) {
+      var C = centers(d.geo), info = infoPanel(media), legend = media.querySelector("[data-legend]");
+      var map = L.map(media.querySelector(".sm-map"), { scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 3, maxZoom: 18, attributionControl: true });
+      map.attributionControl.setPrefix(false);
+      var s2 = L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg", { maxNativeZoom: 14, maxZoom: 18,
+        attribution: 'Sentinel-2 cloudless 2024 by <a href="https://s2maps.eu" target="_blank" rel="noopener">EOX IT Services GmbH</a> (modified Copernicus Sentinel data 2024)' }).addTo(map);
+      var hi = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community" });
+      L.control.layers({ "Sentinel-2 (10 m, 2024)": s2, "High-resolution imagery (Esri)": hi }, null, { position: "topleft" }).addTo(map);
+      map.fitBounds(INDIA);
+      var hl = [];
+      var districts = L.geoJSON(d.geo, {
+        style: function (f) { var on = hl.indexOf(f.properties.name) >= 0; return { color: on ? "#ffd166" : "#f3ede0", weight: on ? 3 : 1.1, opacity: 0.9, fill: true, fillColor: "#ffd166", fillOpacity: on ? 0.14 : 0.01 }; },
+        onEachFeature: function (f, layer) { districtTip(layer, f); }
+      });
+      var minerals = L.layerGroup();
+      Object.keys(d.ext.districts).forEach(function (n) {
+        var x = d.ext.districts[n]; if (!x.mined.length || !C[n]) return;
+        var m = L.marker([C[n].lat + 0.07, C[n].lng], { icon: L.divIcon({ className: "sm-label", html: esc(x.mined.map(function (k) { return d.ext.symbols[k] || k; }).join(" ")), iconSize: null }) });
+        m.on("click", function () {
+          info.show("<h4>" + esc(n) + "</h4><p><b>Mined:</b> " + esc(x.mined.join(", ")) + (x.coalfields.length ? "<br><b>Coalfields:</b> " + esc(x.coalfields.join(", ")) : "") + (x.occur.length ? "<br><b>Occurs:</b> " + esc(x.occur.join(", ")) : "") + "</p>" + (x.note ? '<span class="sm-meta">' + esc(x.note) + "</span>" : "") + '<span class="sm-meta">Indian Bureau of Mines, Indian Minerals Yearbook 2022.</span>');
         });
-      }, { rootMargin: "-35% 0px -60% 0px" });
+        m.addTo(minerals);
+      });
+      var companies = L.layerGroup();
+      Object.keys(d.corp.districts).forEach(function (n) {
+        var list = d.corp.districts[n], c = C[n]; if (!c) return;
+        list.forEach(function (co, i) {
+          var mk = L.marker([c.lat - 0.13, c.lng - 0.1 * (list.length - 1) / 2 + 0.1 * i], { icon: L.divIcon({ className: "", html: '<div class="sm-inst" style="background:' + (KIND_COLOR[co.kind] || "#262422") + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), title: co.company });
+          mk.bindTooltip("<b>" + esc(co.company) + "</b>" + esc(co.operation), { className: "sm-tip", direction: "top" });
+          mk.on("click", function () { info.show("<h4>" + esc(short(n)) + "</h4>" + list.map(function (x) { return "<p><b>" + esc(x.company) + "</b><br>" + esc(x.operation) + "</p>"; }).join("") + '<span class="sm-meta">' + esc(d.corp.note) + "</span>"); });
+          mk.addTo(companies);
+        });
+      });
+      function setLegend(st) {
+        var r = [];
+        if (st.minerals) r.push('<strong>What is mined</strong><span>C coal &middot; Fe iron &middot; Al bauxite &middot; U uranium &middot; Cu copper &middot; Mi mica &middot; Ls limestone &middot; Gr graphite &middot; Ky kyanite &middot; Au gold &middot; Mn manganese &middot; St stone</span>');
+        if (st.companies) { r.push("<strong>Companies, by district</strong>"); Object.keys(KIND_COLOR).forEach(function (k) { r.push('<span><i style="background:' + KIND_COLOR[k] + '"></i>' + esc(k) + "</span>"); }); }
+        legend.innerHTML = r.join("");
+      }
+      function show(st) {
+        if (st.districts) districts.addTo(map); else map.removeLayer(districts);
+        if (st.minerals) minerals.addTo(map); else map.removeLayer(minerals);
+        if (st.companies) companies.addTo(map); else map.removeLayer(companies);
+        hl = st.hl || []; districts.setStyle(districts.options.style); setLegend(st);
+      }
+      wireChrome(media, map);
+      return { map: map, step: function (n) {
+        info.hide();
+        if (n === "india") { show({}); move(map, INDIA); }
+        if (n === "jharkhand") { show({ districts: true }); move(map, JH); }
+        if (n === "minerals") { show({ districts: true, minerals: true }); move(map, JH); }
+        if (n === "corporations") { show({ districts: true, minerals: true, companies: true }); move(map, JH); }
+        if (n === "jharia") { show({ districts: true, hl: ["Dhanbad"] }); move(map, L.latLng(23.76, 86.40), 12.5); }
+        if (n === "explore") { show({ districts: true, minerals: true, companies: true }); move(map, JH); }
+      } };
+    });
+  }
+
+  /* =====================================================================
+     MAP 3: The Witnessed
+     ===================================================================== */
+  function buildWitnessed(section, media) {
+    return loadAll().then(function (d) {
+      var C = centers(d.geo), fa = d.fa, info = infoPanel(media), legend = media.querySelector("[data-legend]");
+      var map = paperMap(media.querySelector(".sm-map")); map.fitBounds(JH, { padding: [10, 10] });
+      var S = { base: "none", schedule: false, mining: false, companies: false, movements: false, films: true, institutions: true, screenings: false, overlap: false, makers: null, units: null };
+      var films = fa.films.filter(function (f) { return !f.series; });
+      var placed = films.filter(function (f) { return f.districts.length; });
+
+      /* base and overlays */
+      var base = L.geoJSON(d.geo, {
+        style: function (f) { return { fillColor: S.base === "none" ? PAPER : shade(f.properties[BASES[S.base].key], BASES[S.base]), fillOpacity: 0.92, color: "#262422", weight: 0.7, opacity: 0.6 }; },
+        onEachFeature: function (f, layer) { districtTip(layer, f); layer.on("click", function () { info.show(districtHTML(f.properties)); }); }
+      }).addTo(map);
+      var sched = L.geoJSON(d.geo, { filter: function (f) { return f.properties.scheduled !== "none"; }, interactive: false,
+        style: function (f) { return { fill: false, color: "#262422", weight: f.properties.scheduled === "full" ? 2.6 : 1.6, dashArray: f.properties.scheduled === "full" ? null : "6 5" }; } });
+      var mining = L.layerGroup();
+      L.geoJSON(d.geo, { filter: function (f) { return mined(d.ext, f.properties.name); }, interactive: false, style: { fillColor: "#262422", fillOpacity: 0.26, weight: 0 } }).addTo(mining);
+      Object.keys(d.ext.districts).forEach(function (n) { var x = d.ext.districts[n], m = x.mined.filter(function (k) { return k !== "stone"; }); if (!m.length || !C[n]) return;
+        L.marker([C[n].lat + 0.09, C[n].lng], { icon: L.divIcon({ className: "sm-label", html: esc(m.map(function (k) { return d.ext.symbols[k] || k; }).join(" ")), iconSize: null }), interactive: false }).addTo(mining); });
+      var companies = L.layerGroup();
+      Object.keys(d.corp.districts).forEach(function (n) { var c = C[n]; if (!c) return; var list = d.corp.districts[n];
+        var mk = L.marker([c.lat - 0.1, c.lng + 0.14], { icon: L.divIcon({ className: "", html: '<div class="sm-co">' + list.length + "</div>", iconSize: [16, 16], iconAnchor: [8, 8] }) });
+        mk.bindTooltip(list.map(function (x) { return esc(x.company); }).join("; "), { className: "sm-tip", direction: "top" });
+        mk.on("click", function (e) { L.DomEvent.stop(e); info.show("<h4>" + esc(short(n)) + "</h4>" + list.map(function (x) { return "<p><b>" + esc(x.company) + "</b><br>" + esc(x.operation) + "</p>"; }).join("") + '<span class="sm-meta">' + esc(d.corp.note) + "</span>"); });
+        mk.addTo(companies); });
+      var moveBy = {}, movements = L.layerGroup();
+      d.fm.movements.forEach(function (m) { m.districts.forEach(function (n, i) { (moveBy[n] = moveBy[n] || []).push(m); if (!C[n]) return;
+        var mk = L.marker([C[n].lat - 0.05, C[n].lng - 0.14 + 0.07 * (i % 2)], { icon: L.divIcon({ className: "", html: '<div class="sm-dia' + (m.provisional ? " prov" : "") + '"></div>', iconSize: [13, 13], iconAnchor: [7, 7] }), title: m.name });
+        mk.bindTooltip("<b>" + esc(m.name) + "</b>" + esc(m.when), { className: "sm-tip", direction: "top" });
+        mk.on("click", function (e) { L.DomEvent.stop(e); info.show("<h4>" + esc(m.name) + '</h4><span class="sm-meta">' + esc(m.when) + " &middot; " + esc(m.districts.map(short).join(", ")) + "</span><p>" + esc(m.what) + "</p>" + (m.source ? '<span class="sm-meta">Source: ' + esc(m.source) + "</span>" : "")); });
+        mk.addTo(movements); }); });
+
+      /* films: one point per film at its first district, spread in a ring in screen pixels */
+      var filmLayer = L.layerGroup(), marks = [];
+      placed.forEach(function (f) {
+        var c = C[f.districts[0]]; if (!c) return;
+        var col = (fa.maker_types[f.maker_type] || fa.maker_types.unknown).color;
+        var m = L.circleMarker(c, { radius: 6.5, weight: f.provisional ? 2.2 : 1.4, color: f.provisional ? col : "#f3ede0", fillColor: f.provisional ? "#f3ede0" : col, fillOpacity: 1, dashArray: f.provisional ? "3 3" : null });
+        var blurb = f.description || ""; if (blurb.length > 120) blurb = blurb.slice(0, 115).replace(/\s+\S*$/, "") + "…";
+        m.bindTooltip((f.thumb ? '<img src="' + esc(f.thumb) + '" alt="">' : "") + "<b>" + esc(f.title) + (f.year ? " (" + esc(f.year) + ")" : "") + '</b><span class="sm-meta">' + esc(f.maker || "Maker to identify") + "</span>" + esc(blurb), { className: "sm-tip", direction: "auto", opacity: 1 });
+        m.on("click", function (e) { L.DomEvent.stop(e); info.show(filmHTML(fa, f)); });
+        m.addTo(filmLayer); marks.push({ f: f, base: c, m: m });
+      });
+      function layout() {
+        var g = {}; marks.forEach(function (k) { (g[k.f.districts[0]] = g[k.f.districts[0]] || []).push(k); });
+        Object.keys(g).forEach(function (n) { var list = g[n].filter(function (k) { return visible(k.f); }), all = g[n], p0 = map.latLngToLayerPoint(all[0].base);
+          all.forEach(function (k) { var i = list.indexOf(k); if (i < 0) { k.m.setLatLng(k.base); return; } var r = list.length > 1 ? 8 + 2.6 * list.length : 0, a = 2 * Math.PI * i / Math.max(1, list.length) - Math.PI / 2;
+            k.m.setLatLng(map.layerPointToLatLng(L.point(p0.x + r * Math.cos(a), p0.y + r * Math.sin(a)))); }); });
+      }
+      map.on("zoomend", layout);
+      function visible(f) { return (!S.makers || S.makers.indexOf(f.maker_type) >= 0) && (!S.units || S.units.indexOf(f.unit) >= 0); }
+
+      /* institutions inside the frame; those outside are listed in the legend */
+      var instLayer = L.layerGroup(), instMarks = [], outside = [];
+      fa.institutions.forEach(function (it) {
+        var ll = L.latLng(it.lat, it.lng);
+        if (!JH.pad(0.05).contains(ll)) { outside.push(it); return; }
+        var col = (fa.maker_types[it.kind] || { color: it.kind === "corporate" ? "#2f5f8a" : "#262422" }).color;
+        var mk = L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="sm-inst" style="background:' + col + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), title: it.name });
+        mk.bindTooltip("<b>" + esc(it.name) + "</b>" + esc(it.city), { className: "sm-tip", direction: "top" });
+        mk.on("click", function (e) { L.DomEvent.stop(e); info.show("<h4>" + esc(it.name) + '</h4><span class="sm-meta">' + esc(it.city) + "</span><p>" + esc(it.role) + "</p>" + (it.catalog ? '<div class="sm-links"><a href="catalog.html#' + esc(it.catalog) + '">Catalog record</a></div>' : "")); });
+        mk.addTo(instLayer); instMarks.push({ base: ll, m: mk });
+      });
+      function layoutInst() {
+        var g = {}; instMarks.forEach(function (k) { var key = Math.round(k.base.lat * 4) + "," + Math.round(k.base.lng * 4); (g[key] = g[key] || []).push(k); });
+        Object.keys(g).forEach(function (key) { var list = g[key], p0 = map.latLngToLayerPoint(list[0].base);
+          list.forEach(function (k, i) { k.m.setLatLng(list.length === 1 ? k.base : map.layerPointToLatLng(L.point(p0.x + (i - (list.length - 1) / 2) * 19, p0.y - 22))); }); });
+      }
+      map.on("zoomend", layoutInst);
+
+      /* screenings: circles sized by number of events, district level */
+      var scrLayer = L.layerGroup(), byD = {}, beyondScr = [];
+      d.scr.screenings.forEach(function (s) { if (s.in_jharkhand) { var b = byD[s.district] = byD[s.district] || { events: 0, audience: 0, parts: [] }; b.events += s.events; b.audience += s.audience || 0; b.parts.push(s); } else if (s.district !== "Online") beyondScr.push(s); });
+      Object.keys(byD).forEach(function (n) { var c = C[n]; if (!c) return; var b = byD[n];
+        var m = L.circleMarker([c.lat + 0.12, c.lng - 0.08], { radius: 6 + 3.2 * Math.sqrt(b.events), color: "#1f7a7a", weight: 2, fillColor: "#1f7a7a", fillOpacity: 0.28 });
+        m.bindTooltip("<b>" + esc(short(n)) + "</b>" + b.events + " screening events", { className: "sm-tip", direction: "top" });
+        m.on("click", function (e) { L.DomEvent.stop(e); info.show("<h4>Screenings in " + esc(short(n)) + "</h4>" + b.parts.map(function (s) { return "<p><b>" + esc(s.source) + (s.year ? ", " + esc(s.year) : "") + "</b><br>" + s.events + " event" + (s.events > 1 ? "s" : "") + (s.audience ? ", audience " + s.audience : "") + "</p>"; }).join("") + '<span class="sm-meta">Tata Steel Foundation: Samvaad programmes 2014&ndash;21 and the Samuday Ke Saath report for 2022&ndash;23. Venues are shown by district only.</span>'); });
+        m.addTo(scrLayer); });
+
+      /* overlap: Scheduled Area + reported mining (IBM, excluding the author's stone attributions) + a movement or a film */
+      var filmBy = {}; placed.forEach(function (f) { f.districts.forEach(function (n) { (filmBy[n] = filmBy[n] || []).push(f); }); });
+      var overlap = d.geo.features.filter(function (f) { var n = f.properties.name; return f.properties.scheduled !== "none" && mined(d.ext, n) && (moveBy[n] || filmBy[n]); }).map(function (f) { return f.properties.name; });
+      var overlapLayer = L.geoJSON(d.geo, { filter: function (f) { return overlap.indexOf(f.properties.name) >= 0; }, style: { fill: false, color: "#d4552b", weight: 4.5 }, interactive: false });
+      var ol = section.querySelector("[data-overlap-list]");
+      if (ol) ol.textContent = cap(words(overlap.length)) + " districts: " + overlap.map(short).join(", ") + ".";
+
+      function districtHTML(p) {
+        var x = d.ext.districts[p.name] || { mined: [], coalfields: [] }, fs = filmBy[p.name] || [], mv = moveBy[p.name] || [], co = d.corp.districts[p.name] || [], sc = byD[p.name];
+        return "<h4>" + esc(p.name) + '</h4><span class="sm-meta">ST share ' + esc(p.st_pct) + "% &middot; forest " + esc(p.forest_pct) + "% &middot; " + ({ full: "wholly scheduled", partial: "partly scheduled", none: "not scheduled" }[p.scheduled] || "") + "</span>" +
+          "<p>" + (x.mined.length ? "<b>Mined:</b> " + esc(x.mined.join(", ")) : "No major mineral reported mined.") + (co.length ? "<br><b>Companies:</b> " + esc(co.map(function (c) { return c.company; }).join(", ")) : "") + "</p>" +
+          (mv.length ? "<p><b>Movements:</b> " + esc(mv.map(function (m) { return m.name; }).join("; ")) + "</p>" : "") +
+          (sc ? "<p><b>Screenings:</b> " + sc.events + " events</p>" : "") +
+          (fs.length ? '<span class="sm-meta">Films placed here:</span><ul class="sm-shelf">' + fs.map(function (f) { return '<li><button type="button" class="sm-linkbtn" data-film="' + esc(f.id) + '"><em>' + esc(f.title) + "</em></button>" + (f.year ? " (" + esc(f.year) + ")" : "") + "</li>"; }).join("") + "</ul>" : "") +
+          (overlap.indexOf(p.name) >= 0 ? '<span class="sm-tag" style="background:#d4552b">Overlap</span>' : "");
+      }
+      media.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-film]"); if (!b) return; var f = fa.films.filter(function (x) { return x.id === b.getAttribute("data-film"); })[0]; if (f) info.show(filmHTML(fa, f)); });
+
+      /* stats for the cards */
+      function count(unit) { var fs = placed.filter(function (f) { return f.unit === unit; }); return [fs.length, fs.filter(function (f) { return f.districts.some(function (n) { return mined(d.ext, n); }); }).length]; }
+      var pe = count("place or event"), cu = count("culture or person");
+      var st = section.querySelector('[data-stat="place"]');
+      if (st) st.textContent = "Of the " + words(pe[0]) + " place-or-event films that name a district, " + words(pe[1]) + " sit in a district with reported mining. Of the " + words(cu[0]) + " films about a culture or a person, " + words(cu[1]) + (cu[1] === 1 ? " does." : " do.");
+      var inJ = 0, out = 0; d.scr.screenings.forEach(function (s) { if (s.in_jharkhand) inJ += s.events; else if (s.district !== "Online") out += s.events; });
+      var ss = section.querySelector('[data-stat="screenings"]');
+      if (ss) ss.textContent = cap(words(inJ)) + " screening events in Jharkhand districts, " + words(out) + " beyond the frame in Odisha and West Bengal. Sources: Samvaad programmes 2014–21; Samuday Ke Saath report 2022–23.";
+      var us = section.querySelector('[data-shelf="units"]');
+      if (us) us.innerHTML = Object.keys(fa.units).map(function (u) {
+        var fs = films.filter(function (f) { return f.unit === u; }), mk = {}; fs.forEach(function (f) { mk[f.maker_type] = (mk[f.maker_type] || 0) + 1; });
+        return "<li><b>" + esc(fa.units[u]) + "</b>: " + fs.length + " films, " + fs.filter(function (f) { return f.districts.length; }).length + " placed. Mostly " + Object.keys(mk).sort(function (a, b) { return mk[b] - mk[a]; }).slice(0, 2).map(function (k) { return (fa.maker_types[k] || {}).label ? fa.maker_types[k].label.split(" (")[0].toLowerCase() : k; }).join(" and ") + ".</li>";
+      }).join("");
+
+      /* legend and apply */
+      function drawLegend() {
+        var r = [];
+        if (S.base !== "none") r.push(legendRows(BASES[S.base]));
+        if (S.films) { r.push("<strong>Films, by maker</strong>"); Object.keys(fa.maker_types).forEach(function (k) { r.push('<span><i class="dot" style="background:' + fa.maker_types[k].color + '"></i>' + esc(fa.maker_types[k].label.split(" (")[0]) + "</span>"); }); r.push('<span><i class="hollow"></i>District still to be confirmed</span>'); }
+        if (S.institutions) r.push('<span><i style="background:#262422"></i>Institution (click)</span><span class="sm-meta sm-legend-wide">Beyond the frame: ' + esc(outside.map(function (i) { return i.name.split(",")[0].replace("Public Service Broadcasting Trust", "PSBT").replace("Films Division of India", "Films Division") + " (" + i.city.split(" (")[0] + ")"; }).join("; ")) + "</span>");
+        if (S.screenings) r.push('<span><i class="dot" style="background:rgba(31,122,122,.35);border:2px solid #1f7a7a"></i>Screenings (size = events)</span>' + (beyondScr.length ? '<span class="sm-meta sm-legend-wide">Screenings beyond the frame: ' + esc(beyondScr.map(function (s) { return s.district.replace(" district", "") + " (" + s.events + ")"; }).join("; ")) + "</span>" : ""));
+        if (S.schedule) r.push(scheduleLegend());
+        if (S.mining) r.push('<span><i style="background:rgba(38,36,34,.32)"></i>Mining reported (IBM 2022)</span>');
+        if (S.companies) r.push('<span><i class="sm-lg-co"></i>Companies (number in the district)</span>');
+        if (S.movements) r.push('<span><i class="dia" style="background:#8a2f2f"></i>Movement the films witness</span>');
+        if (S.overlap) r.push('<span><i style="background:none;border:3px solid #d4552b"></i>Scheduled, mined, and witnessed</span>');
+        legend.innerHTML = r.join("");
+      }
+      function apply() {
+        base.setStyle(base.options.style);
+        [[sched, S.schedule], [mining, S.mining], [overlapLayer, S.overlap], [scrLayer, S.screenings], [companies, S.companies], [movements, S.movements], [instLayer, S.institutions], [filmLayer, S.films]].forEach(function (p) { if (p[1]) p[0].addTo(map); else map.removeLayer(p[0]); });
+        marks.forEach(function (k) { var on = visible(k.f); k.m.setStyle({ opacity: on ? 1 : 0, fillOpacity: on ? 1 : 0 }); if (on) k.m.bringToFront(); k.m.options.interactive = on; });
+        layout(); layoutInst(); drawLegend();
+        section.querySelectorAll("[data-base]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-base") === S.base)); });
+        section.querySelectorAll("[data-layer]").forEach(function (b) { b.setAttribute("aria-pressed", String(!!S[b.getAttribute("data-layer")])); });
+        if (fbox) { fbox.querySelectorAll("[data-maker]").forEach(function (b) { b.setAttribute("aria-pressed", String(!!(S.makers && S.makers.indexOf(b.getAttribute("data-maker")) >= 0))); });
+          fbox.querySelectorAll("[data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", String(!!(S.units && S.units.indexOf(b.getAttribute("data-unit")) >= 0))); }); }
+      }
+      section.querySelectorAll("[data-base]").forEach(function (b) { b.addEventListener("click", function () { S.base = b.getAttribute("data-base"); apply(); }); });
+      section.querySelectorAll("[data-layer]").forEach(function (b) { b.addEventListener("click", function () { var k = b.getAttribute("data-layer"); S[k] = !S[k]; apply(); }); });
+      var fbox = section.querySelector('[data-filters="witnessed"]');
+      if (fbox) {
+        fbox.innerHTML = '<span class="sm-verb">Maker</span>' + Object.keys(fa.maker_types).map(function (k) { return '<button type="button" class="sm-btn" data-maker="' + k + '" aria-pressed="false">' + esc(fa.maker_types[k].label.split(" (")[0]) + "</button>"; }).join("") +
+          '<span class="sm-verb">What the film addresses</span>' + Object.keys(fa.units).map(function (k) { return '<button type="button" class="sm-btn" data-unit="' + k + '" aria-pressed="false">' + esc(k) + "</button>"; }).join("") +
+          '<span class="sm-verb"></span><button type="button" class="sm-btn" data-reset>Show every film</button>';
+        fbox.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
+          function tog(arr, v) { arr = arr || []; var i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); return arr.length ? arr : null; }
+          if (b.hasAttribute("data-maker")) S.makers = tog(S.makers, b.getAttribute("data-maker"));
+          if (b.hasAttribute("data-unit")) S.units = tog(S.units, b.getAttribute("data-unit"));
+          if (b.hasAttribute("data-reset")) { S.makers = null; S.units = null; }
+          apply(); });
+      }
+      wireChrome(media, map); apply();
+      var STEPS = {
+        all: { base: "none", schedule: false, mining: false, companies: false, movements: false, films: true, institutions: true, screenings: false, overlap: false, makers: null, units: null },
+        place: { base: "none", schedule: false, mining: true, companies: false, movements: false, films: true, institutions: false, screenings: false, overlap: false, makers: null, units: ["place or event"] },
+        ways: { base: "none", schedule: false, mining: false, companies: false, movements: false, films: true, institutions: true, screenings: false, overlap: false, makers: null, units: null },
+        screenings: { base: "none", schedule: false, mining: false, companies: true, movements: false, films: false, institutions: true, screenings: true, overlap: false, makers: null, units: null },
+        overlap: { base: "none", schedule: true, mining: true, companies: false, movements: true, films: true, institutions: false, screenings: false, overlap: true, makers: null, units: null },
+        explore: { base: "none", schedule: false, mining: false, companies: false, movements: false, films: true, institutions: true, screenings: false, overlap: false, makers: null, units: null }
+      };
+      return { map: map, step: function (n) { info.hide(); if (STEPS[n]) { L.extend(S, STEPS[n]); apply(); } move(map, JH, { padding: [10, 10] }); } };
+    });
+  }
+
+  /* full film list under Map 3, grouped by maker */
+  function filmList(fa) {
+    var box = document.getElementById("sm-films-all"); if (!box) return;
+    var films = fa.films.filter(function (f) { return !f.series; });
+    var html = "<h3>Every film in this collection</h3><p class=\"sm-small\">" + films.length + " films. Rows marked provisional are still being confirmed. Sources: the Ways of Seeing catalog; PRADAN&rsquo;s repository; the Tribal Research Institute&rsquo;s audio-video collection; SAMVAD, Ranchi; Gram Sabha ki Kahani (Azim Premji University); Tata Steel Foundation&rsquo;s Samvaad and Samuday Ke Saath records.</p>";
+    Object.keys(fa.maker_types).forEach(function (k) {
+      var fs = films.filter(function (f) { return f.maker_type === k; }); if (!fs.length) return;
+      html += "<details><summary>" + esc(fa.maker_types[k].label) + " (" + fs.length + ")</summary>" + fs.map(function (f) {
+        var links = []; if (f.url) links.push('<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.urlLabel || "Watch") + "</a>"); if (f.catalog) links.push('<a href="' + esc(f.catalog) + '">Catalog record</a>');
+        return '<div class="sm-filmrow">' + (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" loading="lazy">' : '<span class="sm-noimg"></span>') + "<div><b>" + esc(f.title) + "</b>" + (f.year ? " (" + esc(f.year) + ")" : "") +
+          '<span class="sm-meta">' + esc(f.maker || "Maker to identify") + (f.unit ? " &middot; addresses " + esc(f.unit) : "") + (f.districts.length ? " &middot; " + esc(f.districts.map(short).join(", ")) : "") + (f.provisional ? ' &middot; <span class="sm-prov">provisional</span>' : "") + "</span>" +
+          (f.description ? "<p>" + esc(f.description) + "</p>" : "") + (links.length ? '<div class="sm-links">' + links.join("") + "</div>" : "") + "</div></div>";
+      }).join("") + "</details>";
+    });
+    box.innerHTML = html;
+  }
+
+  /* ---------- page wiring ---------- */
+  document.addEventListener("DOMContentLoaded", function () {
+    var links = [].slice.call(document.querySelectorAll(".sm-chapters a")), secs = links.map(function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+    if ("IntersectionObserver" in window) {
+      var spy = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; links.forEach(function (a) { var on = a.getAttribute("href") === "#" + e.target.id; a.classList.toggle("active", on); if (on && narrow() && a.scrollIntoView) a.scrollIntoView({ block: "nearest", inline: "center" }); }); }); }, { rootMargin: "-35% 0px -60% 0px" });
       secs.forEach(function (s) { spy.observe(s); });
     }
-
-    /* screening strip pause */
-    var strip = document.querySelector(".cm-strip"), sbtn = document.querySelector("[data-strip-pause]");
-    if (strip && sbtn) {
-      var paused = reduce;
-      var applyStrip = function () { strip.classList.toggle("is-paused", paused); sbtn.textContent = paused ? "Play" : "Pause"; sbtn.setAttribute("aria-pressed", String(paused)); };
-      sbtn.addEventListener("click", function () { paused = !paused; applyStrip(); });
-      applyStrip();
-    }
-
-    /* counts in the prose come from the data, not from the page */
-    getJSON("assets/data/films-map.json").then(function (fm) {
-      var n = { total: fm.films.length, placed: fm.films.filter(function (f) { return f.districts.length; }).length, outside: fm.films.filter(function (f) { return f.points && f.points.length; }).length };
-      document.querySelectorAll("[data-sm-count]").forEach(function (s) {
-        var v = n[s.getAttribute("data-sm-count")]; if (v == null) return;
-        var w = words(v);
-        s.textContent = (s.textContent.charAt(0) === s.textContent.charAt(0).toUpperCase()) ? cap(w) : w;
-      });
-      filmList(fm);
+    var strip = document.querySelector(".cm-strip"), sb = document.querySelector("[data-strip-pause]");
+    if (strip && sb) { var paused = reduce; var ap = function () { strip.classList.toggle("is-paused", paused); sb.textContent = paused ? "Play" : "Pause"; sb.setAttribute("aria-pressed", String(paused)); }; sb.addEventListener("click", function () { paused = !paused; ap(); }); ap(); }
+    getJSON("assets/data/films-all.json").then(function (fa) {
+      var films = fa.films.filter(function (f) { return !f.series; });
+      var n = { total: films.length, placed: films.filter(function (f) { return f.districts.length; }).length };
+      document.querySelectorAll("[data-sm-count]").forEach(function (s) { var v = n[s.getAttribute("data-sm-count")]; if (v == null) return; var w = words(v); s.textContent = s.textContent.charAt(0) === s.textContent.charAt(0).toUpperCase() ? cap(w) : w; });
+      filmList(fa);
     });
-
-    var builders = { above: buildAbove, camera: buildCamera, overlap: buildOverlap };
-    document.querySelectorAll(".sm-sidecar[data-story]").forEach(function (sec) {
-      var b = builders[sec.getAttribute("data-story")];
-      if (b) story(sec, b);
-    });
+    var B = { counted: buildCounted, extracted: buildExtracted, witnessed: buildWitnessed };
+    document.querySelectorAll(".sm-sidecar[data-story]").forEach(function (sec) { var b = B[sec.getAttribute("data-story")]; if (b) story(sec, b); });
   });
 })();

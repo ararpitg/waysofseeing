@@ -1,0 +1,229 @@
+{
+ "generated": "2026-11-29",
+ "screenings": [
+  {
+   "district": "Mayurbhanj district, Odisha",
+   "in_jharkhand": false,
+   "year": "",
+   "source": "Samuday Ke Saath 2022-23",
+   "events": 1,
+   "audience": 400,
+   "films": [
+    "S-CHULIE",
+    "S-TRAPPED"
+   ]
+  },
+  {
+   "district": "Purbi Singhbhum (East Singhbhum)",
+   "in_jharkhand": true,
+   "year": "2022",
+   "source": "Samuday Ke Saath 2022-23",
+   "events": 23,
+   "audience": 4735,
+   "films": [
+    "S-ABUA",
+    "S-ALTIPALTI",
+    "S-BANAM",
+    "S-BANDHAKHET",
+    "S-EDPA",
+    "S-GULACHI",
+    "S-KHALA",
+    "S-KUKLI",
+    "S-LAKOBODRA",
+    "S-PHENTOR",
+    "S-TALES",
+    "S-TEESTA",
+    "WOS-109",
+    "WOS-110",
+    "WOS-112"
+   ]
+  },
+  {
+   "district": "Jajpur district, Odisha",
+   "in_jharkhand": false,
+   "year": "2022",
+   "source": "Samuday Ke Saath 2022-23",
+   "events": 8,
+   "audience": 1307,
+   "films": [
+    "S-CHORAT",
+    "S-KHALA",
+    "S-KUKLI",
+    "S-LAKOBODRA",
+    "S-MUNGA",
+    "S-SONAGAHI",
+    "WOS-112"
+   ]
+  },
+  {
+   "district": "Pashchimi Singhbhum (West Singhbhum)",
+   "in_jharkhand": true,
+   "year": "2022",
+   "source": "Samuday Ke Saath 2022-23",
+   "events": 4,
+   "audience": 625,
+   "films": [
+    "S-ABUA",
+    "S-BANDHAKHET",
+    "S-CHORAT",
+    "S-KUKLI",
+    "S-TEESTA",
+    "WOS-112"
+   ]
+  },
+  {
+   "district": "Mayurbhanj district, Odisha",
+   "in_jharkhand": false,
+   "year": "2022",
+   "source": "Samuday Ke Saath 2022-23",
+   "events": 1,
+   "audience": 100,
+   "films": [
+    "S-BANDHAKHET",
+    "S-STRENGTH"
+   ]
+  },
+  {
+   "district": "Simdega",
+   "in_jharkhand": true,
+   "year": "2022",
+   "source": "Samuday Ke Saath 2022-23",
+   "events": 4,
+   "audience": 765,
+   "films": [
+    "S-BANDHAKHET",
+    "WOS-112"
+   ]
+  },
+  {
+   "district": "Simdega",
+   "in_jharkhand": true,
+   "year": "2023",
+   "source": "Samuday Ke Saath 2022-23",
+   "events": 1,
+   "audience": 200,
+   "films": []
+  },
+  {
+   "district": "Paschim Medinipur district, West Bengal",
+   "in_jharkhand": false,
+   "year": "2023",
+   "source": "Samuday Ke Saath 2022-23",
+   "events": 1,
+   "audience": 250,
+   "films": [
+    "S-BANDHAKHET",
+    "WOS-109"
+   ]
+  },
+  {
+   "district": "Purbi Singhbhum (East Singhbhum)",
+   "in_jharkhand": true,
+   "year": "2014",
+   "source": "Samvaad",
+   "events": 1,
+   "audience": null,
+   "films": [
+    "SA-08",
+    "SA-09",
+    "SA-10",
+    "SA-11",
+    "SA-12",
+    "SA-13",
+    "SA-14",
+    "SA-15",
+    "SA-16",
+    "SA-17",
+    "SA-18",
+    "SA-19"
+   ]
+  },
+  {
+   "district": "Purbi Singhbhum (East Singhbhum)",
+   "in_jharkhand": true,
+   "year": "2015",
+   "source": "Samvaad",
+   "events": 1,
+   "audience": null,
+   "films": [
+    "SA-06",
+    "SA-07",
+    "SA-20",
+    "SA-21",
+    "SA-22",
+    "SA-23",
+    "SA-24",
+    "SA-25"
+   ]
+  },
+  {
+   "district": "Purbi Singhbhum (East Singhbhum)",
+   "in_jharkhand": true,
+   "year": "2016",
+   "source": "Samvaad",
+   "events": 1,
+   "audience": null,
+   "films": [
+    "S-EDPA",
+    "SA-06",
+    "SA-07",
+    "SA-08",
+    "SA-09",
+    "SA-20",
+    "SA-21",
+    "SA-22",
+    "SA-23",
+    "SA-24",
+    "SA-25",
+    "SA-26",
+    "SA-27",
+    "SA-28",
+    "SA-29",
+    "SA-30",
+    "SA-31",
+    "SA-32",
+    "SA-33",
+    "SA-34",
+    "SA-35",
+    "WOS-069",
+    "WOS-109"
+   ]
+  },
+  {
+   "district": "Online",
+   "in_jharkhand": false,
+   "year": "2020",
+   "source": "Samvaad",
+   "events": 1,
+   "audience": null,
+   "films": [
+    "S-STRENGTH",
+    "SA-01",
+    "SA-02"
+   ]
+  },
+  {
+   "district": "Purbi Singhbhum (East Singhbhum)",
+   "in_jharkhand": true,
+   "year": "2021",
+   "source": "Samvaad",
+   "events": 1,
+   "audience": null,
+   "films": [
+    "S-ABUA",
+    "S-ALTIPALTI",
+    "S-BANAM",
+    "S-KHALA",
+    "S-MUNGA",
+    "S-PHENTOR",
+    "S-TALES",
+    "SA-01",
+    "SA-03",
+    "SA-04",
+    "SA-05",
+    "WOS-024",
+    "WOS-110"
+   ]
+  }
+ ]
+}

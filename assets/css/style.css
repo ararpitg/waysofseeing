@@ -1818,3 +1818,16 @@ header.site-header.wos-tabsbar.scrolled { box-shadow: 0 6px 18px rgba(0, 0, 0, 0
 .sm-map .leaflet-control-attribution { font: 10.5px/1.4 var(--font-ui); background: rgba(236, 229, 214, 0.82); color: var(--ink-soft); padding: 1px 6px; max-width: 70%; }
 .sm-map .leaflet-control-attribution a { color: var(--ink); }
 .sm-map .leaflet-control-layers { font: 13px/1.5 var(--font-ui); }
+.sm-co { width: 16px; height: 16px; border-radius: 3px; background: #3f5f73; color: #f3ede0; font: 600 10px/16px var(--font-ui); text-align: center; border: 1.5px solid #f3ede0; box-shadow: 0 0 0 1px #3f5f73; cursor: pointer; }
+.sm-legend i.sm-lg-co { background: #3f5f73; border-radius: 3px; }
+.sm-shelf li b { font-weight: 600; }
+
+/* Legend as a compact band along the bottom of the map (desktop) */
+@media (min-width: 861px) {
+  .sm-page .sm-legend { left: 12px; right: 12px; max-width: none; max-height: 40%; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; padding: 8px 12px; }
+  .sm-page .sm-legend strong { flex-basis: 100%; margin: 4px 0 0; }
+  .sm-page .sm-legend strong:first-child { margin-top: 0; }
+  .sm-page .sm-legend .sm-legend-wide, .sm-page .sm-legend > span.sm-meta { flex-basis: 100%; }
+  .sm-page .sm-info { bottom: auto; top: 56px; max-height: 55%; }
+}
+@media (min-width: 861px) { #extracted .sm-legend { bottom: 40px; } }

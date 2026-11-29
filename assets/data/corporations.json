@@ -1,0 +1,36 @@
+{
+ "note": "Major corporate and public-sector operations, shown at the district where they operate, not at the site. Summarised by the author from public company information; to verify before publication.",
+ "districts": {
+  "Purbi Singhbhum (East Singhbhum)": [
+   {"company": "Tata Steel", "operation": "Jamshedpur Works, steel", "kind": "steel"},
+   {"company": "Uranium Corporation of India", "operation": "Jaduguda uranium mine and mill", "kind": "uranium"},
+   {"company": "Hindustan Copper", "operation": "Indian Copper Complex, Ghatsila", "kind": "copper"}],
+  "Pashchimi Singhbhum (West Singhbhum)": [
+   {"company": "Tata Steel", "operation": "Noamundi iron ore mine", "kind": "iron ore"},
+   {"company": "Steel Authority of India", "operation": "Kiriburu, Meghahatuburu, and Gua iron ore mines", "kind": "iron ore"}],
+  "Bokaro": [
+   {"company": "Steel Authority of India", "operation": "Bokaro Steel Plant", "kind": "steel"},
+   {"company": "Central Coalfields (Coal India)", "operation": "Coal mines", "kind": "coal"}],
+  "Dhanbad": [
+   {"company": "Bharat Coking Coal (Coal India)", "operation": "Jharia coalfield mines", "kind": "coal"},
+   {"company": "Tata Steel", "operation": "Jharia collieries", "kind": "coal"}],
+  "Ramgarh": [
+   {"company": "Central Coalfields (Coal India)", "operation": "Coal mines", "kind": "coal"},
+   {"company": "Tata Steel", "operation": "West Bokaro collieries", "kind": "coal"}],
+  "Hazaribagh": [
+   {"company": "Central Coalfields (Coal India)", "operation": "Coal mines", "kind": "coal"},
+   {"company": "NTPC", "operation": "Pakri Barwadih coal mine", "kind": "coal"}],
+  "Chatra": [{"company": "Central Coalfields (Coal India)", "operation": "Magadh and Amrapali opencast projects", "kind": "coal"}],
+  "Ranchi": [
+   {"company": "Central Coalfields (Coal India)", "operation": "Headquarters", "kind": "coal"},
+   {"company": "Hindalco", "operation": "Muri alumina refinery", "kind": "bauxite"}],
+  "Lohardaga": [{"company": "Hindalco", "operation": "Bauxite mines", "kind": "bauxite"}],
+  "Gumla": [{"company": "Hindalco", "operation": "Bauxite mines", "kind": "bauxite"}],
+  "Latehar": [{"company": "Hindalco", "operation": "Bauxite mines", "kind": "bauxite"}],
+  "Giridih": [{"company": "Central Coalfields (Coal India)", "operation": "Giridih collieries", "kind": "coal"}],
+  "Godda": [
+   {"company": "Eastern Coalfields (Coal India)", "operation": "Rajmahal opencast project", "kind": "coal"},
+   {"company": "Adani Power", "operation": "Godda thermal power plant, supplying Bangladesh", "kind": "power"}],
+  "Pakur": [{"company": "State power utilities", "operation": "Pachwara coal blocks", "kind": "coal"}]
+ }
+}
