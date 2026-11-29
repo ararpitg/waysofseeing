@@ -57,10 +57,12 @@ window.WOS_RECORDS = [
     description: "Lac cultivation and livelihoods in Bhanupratappur, following the inoculation process at the center of the region's lac economy."
   },
   {
-    id: "WOS-005", curator: true, type: "audio", title: "Community Archive and Digital Archive Practices", creator: "Arpit Gaind and Michelle Caswell",
-    year: "2022", region: "Global", format: "Podcast conversation / media essay",
-    paths: ["archives"], subjects: ["community archives", "digital archives"],
-    description: "A recorded conversation on community archives and digital archival practice."
+    id: "WOS-005", curator: true, type: "audio", title: "In Conversation with Michelle Caswell: Community Archives, SAADA, and Liberatory Memory Work", creator: "Arpit Gaind, with Michelle Caswell",
+    year: "2022", region: "Global", coverage: "Los Angeles", format: "Podcast episode, c. 50 min (Ways of Seeing: Conversations, episode 1)",
+    paths: ["archives"], subjects: ["community archives", "digital archives", "SAADA", "post-custodial archives", "liberatory memory work"],
+    access: "open", url: "https://arpitgaind.com/film.html#podcast", urlLabel: "Listen",
+    description: "Michelle Caswell, Professor of Archival Studies at UCLA, on the Community Archives Lab, co-founding the South Asian American Digital Archive, working as an outsider to the communities these archives serve, and the move from representation to liberation. With chapters and a full transcript.",
+    note: "The first episode of the series this archive keeps alongside it. Recorded in March 2022 and released with a note that her work and the field have moved since: listen to it as a record of where these questions stood then."
   },
   {
     id: "WOS-006", curator: true, type: "text", title: "Becoming through Film (Making): Politics of Contingency and Re-Presentation", creator: "Arpit Gaind",
