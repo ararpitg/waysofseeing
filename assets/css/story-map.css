@@ -297,3 +297,18 @@ body:not(.sp-in-story) .sp-zoom-hint, .sp-hint-done .sp-zoom-hint { opacity: 0; 
 .sp-r-axis, .sp-r-tick { stroke: rgba(236,229,214,.7); }
 .sp-toc ol { background: rgba(16,27,38,.9); }
 @media (max-width: 860px) { .sp-r-cap { font-size: 9.5px; } .sp-r-sub { font-size: 9px; } }
+
+/* ---------- v6: text in a side column, the map's movement on the open side ----------
+   On wide screens the reading panels and section titles sit in a left column like the step cards,
+   so nothing covers the middle of the map; the reading shade fades out toward the open side. */
+@media (min-width: 861px) {
+  .sp-part, .sp-read { justify-content: flex-start; padding-left: 4vw; padding-right: 4vw; }
+  .sp-part[data-align="right"], .sp-read[data-align="right"] { justify-content: flex-end; }
+  .sp-part-inner { max-width: min(500px, 40vw); text-align: left; padding: 30px 34px 28px; border: 0; border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; }
+  .sp-part h2 { font-size: clamp(30px, 3.4vw, 46px); }
+  .sp-part p { font-size: 17px; }
+  .sp-read-inner { width: min(580px, 44vw); padding: 34px 38px 28px; }
+  body.sp-reading .sp-shade { background: linear-gradient(90deg, rgba(16,27,38,.55) 0, rgba(16,27,38,.3) 42%, rgba(16,27,38,0) 68%); }
+}
+.sp-sound-cap { transition: opacity .8s; }
+.sp-sound-cap.is-faded { opacity: 0; pointer-events: none; }

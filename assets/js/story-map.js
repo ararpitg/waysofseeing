@@ -528,10 +528,20 @@
     document.body.classList.toggle("sp-exploring", !!c.explore);
     if (drive.on) resume(); else fly(c.cam, id);
   }
-  function fly(cam, id) {
-    var al = (document.querySelector('[data-ch="' + id + '"]') || {}).getAttribute ? document.querySelector('[data-ch="' + id + '"]').getAttribute("data-align") : null;
+  /* map padding for a step: keep the camera's centre in the open side of the screen, beside the text */
+  function padFor(el) {
+    var al = el && el.getAttribute ? el.getAttribute("data-align") : null;
     var pad = { top: 40, bottom: narrow() ? Math.round(window.innerHeight * 0.5) : 90, left: 40, right: 40 };
-    if (!narrow()) { var cw = Math.min(460, window.innerWidth * 0.38) + 60; if (al === "left") pad.left = cw; if (al === "right") pad.right = cw; }
+    if (!narrow() && (al === "left" || al === "right")) {
+      var box = el.querySelector(".sp-card, .sp-read-inner, .sp-part-inner");
+      var w = box ? box.getBoundingClientRect().width : Math.min(460, window.innerWidth * 0.38);
+      var side = Math.round(w + window.innerWidth * 0.04 + 40);
+      if (al === "left") pad.left = side; else pad.right = side;
+    }
+    return pad;
+  }
+  function fly(cam, id) {
+    var pad = padFor(document.querySelector('[data-ch="' + id + '"]'));
     var opts = { center: cam.c, zoom: narrow() ? cam.z - 0.6 : cam.z, pitch: cam.p, bearing: cam.b, padding: pad, essential: true };
     /* reduced motion: a short straight glide, no flight arc */
     if (REDUCE) map.easeTo(Object.assign(opts, { duration: 700, easing: function (t) { return t * (2 - t); } }));
@@ -559,9 +569,7 @@
   var drive = { on: !REDUCE, free: false, flying: null, now: null, kf: [], raf: 0, t0: 0 };
   function mercOf(c) { var m = maplibregl.MercatorCoordinate.fromLngLat(c); return [m.x, m.y]; }
   function camOf(id, el) {
-    var cam = CH[id].cam, al = el.getAttribute("data-align"), m = mercOf(cam.c);
-    var pad = { top: 40, bottom: narrow() ? Math.round(window.innerHeight * 0.5) : 90, left: 40, right: 40 };
-    if (!narrow()) { var cw = Math.min(460, window.innerWidth * 0.38) + 60; if (al === "left") pad.left = cw; if (al === "right") pad.right = cw; }
+    var cam = CH[id].cam, m = mercOf(cam.c), pad = padFor(el);
     return { x: m[0], y: m[1], z: narrow() ? cam.z - 0.6 : cam.z, p: cam.p, b: cam.b, pad: pad };
   }
   function buildKeys() {
@@ -683,6 +691,7 @@
     var el = document.getElementById("sp-map"), src = el && el.getAttribute("data-sound");
     if (!src) return;
     btn.hidden = false;
+    var credit = el.getAttribute("data-sound-credit"); if (credit) btn.title = credit;
     var a = new Audio(); a.src = src; a.loop = true; a.preload = "none"; a.volume = 0;
     var on = false, ft, TO = 0.45;
     function fade(to, done) {
@@ -697,6 +706,9 @@
       btn.setAttribute("aria-pressed", String(on)); btn.classList.toggle("is-on", on);
       btn.querySelector("b").textContent = on ? "Sound on" : "Sound off";
       cap.textContent = el.getAttribute("data-sound-credit") || ""; cap.hidden = !on || !cap.textContent;
+      /* the credit shows for a few seconds when the sound starts, then stays on the button as a tooltip */
+      clearTimeout(show.t); cap.classList.remove("is-faded");
+      if (on && cap.textContent) show.t = setTimeout(function () { cap.classList.add("is-faded"); }, 6000);
     }
     function start() { return a.play().then(function () { fade(TO); }); }
     btn.addEventListener("click", function () {
