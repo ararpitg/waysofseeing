@@ -8,7 +8,9 @@
   "use strict";
   if (!window.maplibregl) return;
 
-  var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* motion follows the reader's system setting; ?motion=on or ?motion=off in the address overrides it */
+  var MOTION = (/[?&]motion=(on|off)/.exec(location.search) || [])[1];
+  var REDUCE = MOTION ? MOTION === "off" : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function narrow() { return window.matchMedia("(max-width: 860px)").matches; }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function short(n) { return String(n || "").replace(/ \(.*\)/, ""); }
@@ -313,7 +315,7 @@
           { id: "d-min", type: "symbol", source: "districts", filter: ["!=", ["get", "minsym"], ""], layout: { visibility: "none", "text-field": ["get", "minsym"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-letter-spacing": 0.04 },
             paint: { "text-color": "#fff6e6", "text-halo-color": "rgba(20,18,16,.85)", "text-halo-width": 1.8 } },
           { id: "d-label", type: "symbol", source: "districts", layout: { visibility: "none", "text-field": ["get", "short"], "text-font": FONT, "text-size": 11, "text-letter-spacing": 0.04, "text-transform": "uppercase", "text-max-width": 7 },
-            paint: { "text-color": "#5c5346", "text-halo-color": "#ece5d6", "text-halo-width": 1.4, "text-opacity": 0.85 } },
+            paint: { "text-color": "#443c32", "text-halo-color": "#ece5d6", "text-halo-width": 1.6, "text-opacity": 1 } },
           { id: "pol-city", type: "circle", source: "pol", filter: ["in", ["get", "k"], ["literal", ["city1", "city2"]]], layout: { visibility: "none" },
             paint: { "circle-radius": ["case", ["==", ["get", "cap"], 1], 4.5, 3], "circle-color": ["case", ["==", ["get", "cap"], 1], "#fbf7ee", "#3d362d"], "circle-stroke-color": "#3d362d", "circle-stroke-width": ["case", ["==", ["get", "cap"], 1], 2, 0],
               "circle-opacity": ["step", ["zoom"], ["match", ["get", "k"], "city2", 0, 1], 4.6, 1], "circle-stroke-opacity": ["step", ["zoom"], ["match", ["get", "k"], "city2", 0, 1], 4.6, 1] } },
@@ -323,7 +325,7 @@
               "text-size": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "k"], "jh", 12, "country", 11, "sea", 12.5, 12], 6, ["match", ["get", "k"], "jh", 17, "country", 14, "sea", 12.5, 12]],
               "text-letter-spacing": ["match", ["get", "k"], "country", 0.2, "jh", 0.12, 0.02],
               "text-anchor": ["match", ["get", "k"], "city1", "left", "center"], "text-offset": ["match", ["get", "k"], "city1", ["literal", [0.7, 0]], ["literal", [0, 0]]] },
-            paint: { "text-color": ["match", ["get", "k"], "jh", "#8a2d14", "sea", "#4b6a75", "country", "#5c5346", "#2c2722"], "text-halo-color": ["match", ["get", "k"], "sea", "#b9cdd2", "#efe8da"], "text-halo-width": ["match", ["get", "k"], "jh", 2.2, 1.5] } },
+            paint: { "text-color": ["match", ["get", "k"], "jh", "#8a2d14", "sea", "#3d5963", "country", "#443c32", "#2c2722"], "text-halo-color": ["match", ["get", "k"], "sea", "#b9cdd2", "#efe8da"], "text-halo-width": ["match", ["get", "k"], "jh", 2.2, 1.5] } },
           { id: "pol-lab2", type: "symbol", source: "pol", minzoom: 4.6, filter: ["in", ["get", "k"], ["literal", ["state", "city2"]]], layout: { visibility: "none",
               "text-field": ["get", "t"], "text-allow-overlap": true, "text-ignore-placement": true,
               "text-font": ["match", ["get", "k"], "city2", ["case", ["==", ["get", "cap"], 1], ["literal", ["Noto Sans Bold"]], ["literal", ["Noto Sans Regular"]]], ["literal", ["Noto Sans Regular"]]],
@@ -337,7 +339,7 @@
     map.addControl({ onAdd: storyControl, onRemove: function () {} }, "top-right");
     map.on("load", function () {
       try { map.setTerrain({ source: "dem", exaggeration: 1.5 }); } catch (e) { console.warn("terrain", e); }
-      addMarkers(); addNotes(); addInstitutions(); addCorps(); prepTimeline(); ribbon(); ribbonInput(); explorePanel(); observe();
+      addMarkers(); addNotes(); addInstitutions(); addCorps(); prepTimeline(); ribbon(); ribbonInput(); explorePanel(); observe(); startDrive();
       if (narrow()) document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(function (e) { e.classList.remove("maplibregl-compact-show"); e.removeAttribute("open"); });
       if (legEl) legEl.addEventListener("click", function () { legEl.classList.toggle("open"); });
       document.body.classList.add("sp-ready");
@@ -524,14 +526,16 @@
     legend(c);
     ribbonEra(c);
     document.body.classList.toggle("sp-exploring", !!c.explore);
-    fly(c.cam, id);
+    if (drive.on) resume(); else fly(c.cam, id);
   }
   function fly(cam, id) {
     var al = (document.querySelector('[data-ch="' + id + '"]') || {}).getAttribute ? document.querySelector('[data-ch="' + id + '"]').getAttribute("data-align") : null;
     var pad = { top: 40, bottom: narrow() ? Math.round(window.innerHeight * 0.5) : 90, left: 40, right: 40 };
     if (!narrow()) { var cw = Math.min(460, window.innerWidth * 0.38) + 60; if (al === "left") pad.left = cw; if (al === "right") pad.right = cw; }
     var opts = { center: cam.c, zoom: narrow() ? cam.z - 0.6 : cam.z, pitch: cam.p, bearing: cam.b, padding: pad, essential: true };
-    if (REDUCE) map.jumpTo(opts); else map.flyTo(Object.assign(opts, { duration: cam.z < 3 || cam.z > 10.5 ? 4200 : 2800, curve: 1.5 }));
+    /* reduced motion: a short straight glide, no flight arc */
+    if (REDUCE) map.easeTo(Object.assign(opts, { duration: 700, easing: function (t) { return t * (2 - t); } }));
+    else map.flyTo(Object.assign(opts, { duration: cam.z < 3 || cam.z > 10.5 ? 4200 : 2800, curve: 1.5 }));
   }
   /* With terrain on, MapLibre caches the draped layers (paper, fills) per tile and does not
      always redraw them after a paint change, so the satellite can stay on screen under a
@@ -544,6 +548,114 @@
     });
   }
 
+  /* ---------- the camera follows the scroll ----------
+     Every step is a keyframe: its camera is reached when the step card sits in the middle of the
+     screen. Between two steps the camera position is tied to the scroll position, so scrolling
+     down moves into the next view and scrolling up moves back out. A long move pulls back to fit
+     both places, then dives in, tilting toward the ground as it lands; two steps that share a
+     view get a small push-in between them. The camera eases toward that target every frame, so
+     a scroll wheel glides rather than steps. A jump (timeline click, section link) or a return
+     from the reader's own zoom flies there instead. Reduced motion turns all of this off. */
+  var drive = { on: !REDUCE, free: false, flying: null, now: null, kf: [], raf: 0, t0: 0 };
+  function mercOf(c) { var m = maplibregl.MercatorCoordinate.fromLngLat(c); return [m.x, m.y]; }
+  function camOf(id, el) {
+    var cam = CH[id].cam, al = el.getAttribute("data-align"), m = mercOf(cam.c);
+    var pad = { top: 40, bottom: narrow() ? Math.round(window.innerHeight * 0.5) : 90, left: 40, right: 40 };
+    if (!narrow()) { var cw = Math.min(460, window.innerWidth * 0.38) + 60; if (al === "left") pad.left = cw; if (al === "right") pad.right = cw; }
+    return { x: m[0], y: m[1], z: narrow() ? cam.z - 0.6 : cam.z, p: cam.p, b: cam.b, pad: pad };
+  }
+  function buildKeys() {
+    drive.kf = [].slice.call(document.querySelectorAll("[data-ch]")).filter(function (el) {
+      var c = CH[el.getAttribute("data-ch")]; return c && c.cam;
+    }).map(function (el) { return { el: el, cam: camOf(el.getAttribute("data-ch"), el), arc: null }; });
+  }
+  function smooth5(t) { t = Math.max(0, Math.min(1, t)); return t * t * t * (t * (t * 6 - 15) + 10); }
+  function angDiff(a, b) { return ((b - a + 540) % 360) - 180; }
+  function arcFor(a, b) {
+    var m = map.getContainer(), side = Math.min(m.clientWidth, m.clientHeight) || 600;
+    var d = Math.hypot(b.x - a.x, b.y - a.y), mid = (a.z + b.z) / 2;
+    var fit = d > 0 ? Math.log2(0.55 * side / (d * 512)) : 99;   // zoom at which both places fit on screen
+    var pull = Math.min(2.4, Math.max(0, mid - Math.min(fit, mid)));   // capped: rise high enough to see both, not the whole country
+    var same = pull < 0.15 && Math.abs(a.z - b.z) < 0.3 && Math.abs(a.p - b.p) < 8;
+    return { pull: pull, breath: same ? 0.32 : 0 };
+  }
+  function between(a, b, arc, t) {
+    var e = smooth5((t - 0.1) / 0.8), s = Math.sin(Math.PI * e);
+    var ec = arc.pull > 0.3 ? smooth5(e) : e;                  // when pulling back, travel mostly while high
+    var flat = Math.min(1, arc.pull / 1.5);
+    return {
+      x: a.x + (b.x - a.x) * ec, y: a.y + (b.y - a.y) * ec,
+      z: a.z + (b.z - a.z) * e - arc.pull * 4 * e * (1 - e) + arc.breath * s,
+      p: Math.min(75, (a.p + (b.p - a.p) * e) * (1 - flat * s) + (arc.breath ? 10 * s : 0)),
+      b: a.b + angDiff(a.b, b.b) * e + (arc.breath ? 4 * s : 0),
+      pad: { top: a.pad.top + (b.pad.top - a.pad.top) * e, bottom: a.pad.bottom + (b.pad.bottom - a.pad.bottom) * e,
+             left: a.pad.left + (b.pad.left - a.pad.left) * e, right: a.pad.right + (b.pad.right - a.pad.right) * e }
+    };
+  }
+  function goal() {
+    var kf = drive.kf, mid = window.innerHeight / 2, k = -1, cs = [];
+    if (!kf.length) return null;
+    for (var i = 0; i < kf.length; i++) { var r = kf[i].el.getBoundingClientRect(); cs.push(r.top + r.height / 2 - mid); if (cs[i] <= 0) k = i; }
+    if (k < 0) return kf[0].cam;
+    if (k >= kf.length - 1) return kf[kf.length - 1].cam;
+    var a = kf[k], b = kf[k + 1];
+    if (!a.arc) a.arc = arcFor(a.cam, b.cam);
+    return between(a.cam, b.cam, a.arc, -cs[k] / (cs[k + 1] - cs[k]));
+  }
+  function readCam() {
+    var c = map.getCenter(), m = mercOf([c.lng, c.lat]), pd = map.getPadding();
+    return { x: m[0], y: m[1], z: map.getZoom(), p: map.getPitch(), b: map.getBearing(), pad: { top: pd.top, bottom: pd.bottom, left: pd.left, right: pd.right } };
+  }
+  function toOpts(c) {
+    return { center: new maplibregl.MercatorCoordinate(c.x, c.y, 0).toLngLat(), zoom: c.z, pitch: c.p, bearing: c.b, padding: c.pad };
+  }
+  function far(a, b) {   // too far to glide: more than a screen away, or a big zoom change
+    var m = map.getContainer(), side = Math.max(m.clientWidth, m.clientHeight) || 900;
+    return Math.hypot(b.x - a.x, b.y - a.y) * 512 * Math.pow(2, Math.min(a.z, b.z)) > 1.2 * side || Math.abs(b.z - a.z) > 1.4;
+  }
+  function frame(ts) {
+    drive.raf = 0;
+    if (!drive.on || drive.free || !map) return;
+    var g = goal(); if (!g) return;
+    if (!drive.now) { drive.now = g; map.jumpTo(toOpts(g)); return; }
+    if (drive.flying) {                                         // let a flight land unless the target moves far
+      if (!far(drive.flying, g)) { drive.raf = requestAnimationFrame(frame); return; }
+      drive.flying = null;
+    }
+    if (far(drive.now, g)) {
+      drive.flying = g;
+      map.flyTo(Object.assign(toOpts(g), { duration: 2400, curve: 1.42, essential: true }));
+      map.once("moveend", function () { if (drive.flying === g) { drive.flying = null; drive.now = readCam(); kick(); } });
+      drive.raf = requestAnimationFrame(frame); return;
+    }
+    var dt = drive.t0 ? Math.min(0.1, (ts - drive.t0) / 1000) : 0.016; drive.t0 = ts;
+    var k = 1 - Math.exp(-dt / 0.16), n = drive.now, done = true;
+    function step(a, b) { var v = a + (b - a) * k; if (Math.abs(b - v) > 1e-4) done = false; return Math.abs(b - v) < 1e-4 ? b : v; }
+    var nb = n.b + angDiff(n.b, g.b) * k;
+    if (Math.abs(angDiff(nb, g.b)) > 0.02) done = false;
+    var nx = n.x + (g.x - n.x) * k, ny = n.y + (g.y - n.y) * k;
+    if (Math.hypot(g.x - nx, g.y - ny) * 512 * Math.pow(2, n.z) > 0.3) done = false;
+    drive.now = { x: nx, y: ny, z: step(n.z, g.z), p: step(n.p, g.p), b: nb,
+      pad: { top: step(n.pad.top, g.pad.top), bottom: step(n.pad.bottom, g.pad.bottom), left: step(n.pad.left, g.pad.left), right: step(n.pad.right, g.pad.right) } };
+    map.jumpTo(toOpts(drive.now));
+    if (!done) drive.raf = requestAnimationFrame(frame); else drive.t0 = 0;
+  }
+  function kick() {
+    if (!drive.on || drive.raf) return;
+    drive.raf = requestAnimationFrame(frame);
+  }
+  function resume() {           // hand the camera back to the story, from wherever the reader left it
+    if (drive.free) { drive.free = false; drive.flying = null; if (drive.now) drive.now = readCam(); }
+    kick();
+  }
+  function startDrive() {
+    if (!drive.on) return;
+    buildKeys();
+    window.addEventListener("scroll", kick, { passive: true });
+    var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { buildKeys(); kick(); }, 150); });
+    kick();
+  }
+
   /* ---------- zoom anywhere, a way back, and the sound switch ---------- */
   var backEl, hintEl;
   function storyControl() {
@@ -552,9 +664,10 @@
     d.innerHTML = '<p class="sp-zoom-hint">' + (touch ? "Pinch to zoom, two fingers to move" : "Zoom: + and \u2212, or Ctrl/\u2318 + scroll") + "</p>" +
       '<button type="button" class="sp-back" hidden>Back to the story view</button>';
     backEl = d.querySelector(".sp-back"); hintEl = d.querySelector(".sp-zoom-hint");
-    backEl.addEventListener("click", function () { backEl.hidden = true; if (current && CH[current]) fly(CH[current].cam, current); });
+    backEl.addEventListener("click", function () { backEl.hidden = true; if (drive.on) resume(); else if (current && CH[current]) fly(CH[current].cam, current); });
     map.on("movestart", function (e) {
       if (!e.originalEvent) return;                       // the story's own flights carry no event
+      drive.free = true; drive.flying = null;             // the reader has the map until the next step or Back
       document.body.classList.add("sp-hint-done");
       if (current && CH[current] && !CH[current].explore) backEl.hidden = false;
     });
