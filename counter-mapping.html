@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.css">
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/story-map.css?v=3">
+<link rel="stylesheet" href="assets/css/story-map.css?v=4">
 </head>
 <body class="wos-site sp-page">
 
@@ -37,11 +37,11 @@
 </header>
 
 <!-- The map sits behind the whole story; the sections scroll over it. -->
-<div id="sp-map" class="sp-map" role="img" aria-label="Map of Jharkhand that moves with the story. Every step is also described in text."></div>
+<!-- Theme sound: put the cleared recording in data-sound (e.g. assets/audio/theme.mp3) and its credit in data-sound-credit. Empty = no sound switch. --><div id="sp-map" class="sp-map" data-sound="" data-sound-credit="" role="img" aria-label="Map of Jharkhand that moves with the story. Every step is also described in text."></div>
 <div class="sp-shade" aria-hidden="true"></div>
 
 <nav id="sp-toc" class="sp-toc" aria-label="Sections"></nav>
-<div id="sp-ribbon" class="sp-ribbon" aria-hidden="true"></div>
+<div id="sp-ribbon" class="sp-ribbon"></div>
 <div id="sp-legend" class="sp-legend" aria-live="polite" hidden></div>
 <div id="sp-tip" class="sp-tip" role="tooltip" hidden></div>
 <aside id="sp-info" class="sp-info" aria-live="polite" hidden></aside>
@@ -580,6 +580,6 @@
 
 <script src="assets/js/main.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.js" defer></script>
-<script src="assets/js/story-map.js?v=3" defer></script>
+<script src="assets/js/story-map.js?v=4" defer></script>
 </body>
 </html>

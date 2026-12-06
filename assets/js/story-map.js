@@ -77,7 +77,8 @@
      cam: c [lng,lat], z zoom, p pitch, b bearing
      base: sat | paper     fill: none | outline | st | mined | overlap | move:<keys>
      now: films lit and labelled     upto: earlier films shown small (chronology fills in)
-     era: [from, to] lit on the ribbon */
+     era: [from, to] lit on the ribbon     yr: the scene's year for the film counter (default: upto, else the era's end)
+     ribbon: false hides the timeline (only the orientation maps) */
   var CH = {
     hero: { cam: { c: [83, 21], z: 2.6, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false },
     prologue: { cam: { c: [84, 21.5], z: 2.95, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false, reading: true },
@@ -85,35 +86,35 @@
     india: { cam: { c: [80.5, 22.0], z: 4.15, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, legend: "where" },
     eastern: { cam: { c: [85.2, 23.4], z: 5.95, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, legend: "where" },
     ground: { cam: { c: [85.5, 23.35], z: 7.15, p: 52, b: -18 }, base: "sat", fill: "outline", upto: 0, era: [1990, 2026], labels: true, legend: "ground" },
-    "p-maps": { cam: { c: [80.5, 22.0], z: 4.15, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false },
-    nolines: { cam: { c: [80.5, 22.0], z: 4.15, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false },
-    "read-signal": { cam: { c: [80.5, 22.0], z: 4.0, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, reading: true },
-    "read-india": { cam: { c: [80.5, 22.5], z: 4.4, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, reading: true },
-    "p-adivasi": { cam: { c: [85.2, 23.4], z: 5.95, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false },
-    "read-list": { cam: { c: [85.2, 23.4], z: 5.95, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, reading: true },
-    "read-trail": { cam: { c: [86.0, 23.9], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "move:hul,ulgulan", upto: 0, ribbon: false, labels: true, reading: true },
-    "read-stone": { cam: { c: [85.32, 23.16], z: 8.3, p: 0, b: 0 }, base: "paper", fill: "move:pathalgadi", upto: 0, ribbon: false, labels: true, reading: true },
-    "p-counted": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "st", upto: 0, ribbon: false, labels: true, legend: "st" },
+    "p-maps": { cam: { c: [80.5, 22.0], z: 4.15, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0 },
+    nolines: { cam: { c: [80.5, 22.0], z: 4.15, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0 },
+    "read-signal": { cam: { c: [80.5, 22.0], z: 4.0, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, reading: true },
+    "read-india": { cam: { c: [80.5, 22.5], z: 4.4, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, reading: true },
+    "p-adivasi": { cam: { c: [85.2, 23.4], z: 5.95, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0 },
+    "read-list": { cam: { c: [85.2, 23.4], z: 5.95, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, reading: true },
+    "read-trail": { cam: { c: [86.0, 23.9], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "move:hul,ulgulan", upto: 0, era: [1855, 1900], yr: 1900, labels: true, reading: true },
+    "read-stone": { cam: { c: [85.32, 23.16], z: 8.3, p: 0, b: 0 }, base: "paper", fill: "move:pathalgadi", upto: 0, era: [2017, 2019], yr: 2019, labels: true, reading: true },
+    "p-counted": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "st", upto: 0, era: [1950, 2026], labels: true, legend: "st" },
     list: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "st", upto: 0, era: [1950, 2026], labels: true, legend: "st" },
     schedule: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "schedule", upto: 0, era: [1950, 2026], labels: true, legend: "schedule" },
-    "p-extracted": { cam: { c: [85.6, 23.5], z: 7.0, p: 35, b: -10 }, base: "sat", fill: "mined", upto: 0, ribbon: false, legend: "mined" },
+    "p-extracted": { cam: { c: [85.6, 23.5], z: 7.0, p: 35, b: -10 }, base: "sat", fill: "mined", upto: 0, legend: "mined" },
     beneath: { cam: { c: [85.6, 23.5], z: 7.0, p: 35, b: -10 }, base: "sat", fill: "mined", minerals: true, upto: 0, era: [1950, 2026], legend: "minerals" },
     corps: { cam: { c: [85.8, 23.3], z: 7.1, p: 30, b: 10 }, base: "sat", fill: "mined", corps: true, upto: 0, era: [1950, 2026], legend: "corps" },
-    "p-witnessed": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, ribbon: false, labels: true },
-    "read-outside": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, ribbon: false, labels: true, reading: true },
-    "read-paid": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, ribbon: false, labels: true, inst: ["tri", "tsf"], reading: true },
+    "p-witnessed": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, labels: true },
+    "read-outside": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, labels: true, reading: true },
+    "read-paid": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, labels: true, inst: ["tri", "tsf"], reading: true },
     all: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", now: "all", upto: 0, era: [1995, 2025], labels: true, inst: ["tri", "tsf"], legend: "makers" },
-    risings: { cam: { c: [86.0, 23.9], z: 7.0, p: 40, b: 10 }, base: "sat", fill: "move:hul,ulgulan", upto: 0, era: [1855, 1900], notes: ["hul", "ulgulan"], legend: "risings" },
+    risings: { cam: { c: [86.0, 23.9], z: 7.0, p: 40, b: 10 }, base: "sat", fill: "move:hul,ulgulan", upto: 0, era: [1855, 1900], yr: 1900, notes: ["hul", "ulgulan"], legend: "risings" },
     counted: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "st", upto: 0, era: [1950, 2026], inst: ["tri"], labels: true, legend: "st" },
     koelkaro: { cam: { c: [85.15, 22.98], z: 9.2, p: 55, b: -20 }, base: "sat", fill: "move:koelkaro", now: ["WOS-116"], upto: 1995, era: [1995, 1995], notes: ["koelkaro"], legend: "makers" },
     bauxite: { cam: { c: [84.48, 23.32], z: 9.3, p: 60, b: 20 }, base: "sat", fill: "outline", now: ["WOS-020"], upto: 1996, era: [1996, 1996], notes: ["pats"], legend: "makers" },
     kutku: { cam: { c: [84.15, 24.05], z: 9.7, p: 55, b: -10 }, base: "sat", fill: "outline", now: ["WOS-021"], upto: 1996, era: [1996, 1996], notes: ["kutku"], legend: "makers" },
     jadugoda: { cam: { c: [86.40, 22.62], z: 11.0, p: 50, b: 20 }, base: "sat", fill: "outline", now: ["WOS-117"], upto: 1999, era: [1999, 1999], notes: ["jaduguda"], legend: "makers" },
     statehood: { cam: { c: [84.2, 21.5], z: 5.6, p: 25, b: 0 }, base: "sat", fill: "outline", now: ["WOS-022"], upto: 2003, era: [2000, 2003], arcs: ["WOS-022"], notes: ["kashipur", "nagarnar"], legend: "makers" },
-    migration: { cam: { c: [89.6, 24.6], z: 5.2, p: 30, b: 0 }, base: "sat", fill: "outline", now: ["WOS-107"], upto: 2009, era: [2005, 2009], arcs: ["WOS-107"], notes: ["tea1", "tea2"], legend: "makers" },
+    migration: { cam: { c: [89.6, 24.6], z: 5.2, p: 30, b: 0 }, base: "sat", fill: "outline", now: ["WOS-107"], upto: 2009, era: [2005, 2009], yr: 2005, arcs: ["WOS-107"], notes: ["tea1", "tea2"], legend: "makers" },
     train: { cam: { c: [85.0, 23.3], z: 9.3, p: 50, b: -70 }, base: "sat", fill: "outline", now: ["WOS-109"], upto: 2005, era: [2005, 2005], route: true, notes: ["lohardaga", "ranchi"], legend: "makers" },
     iron: { cam: { c: [85.62, 22.5], z: 8.7, p: 55, b: 15 }, base: "sat", fill: "outline", now: ["WOS-108"], upto: 2007, era: [2007, 2007], notes: ["noamundi", "kiriburu"], legend: "makers" },
-    development: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", now: ["WOS-074", "WOS-069", "P-11"], upto: 2021, era: [2006, 2021], labels: true, legend: "makers" },
+    development: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", now: ["WOS-074", "WOS-069", "P-11"], upto: 2021, era: [2006, 2021], yr: 2009, labels: true, legend: "makers" },
     psbt: { cam: { c: [86.3, 23.9], z: 7.0, p: 38, b: 15 }, base: "paper", fill: "move:hul", now: ["WOS-119", "WOS-121", "WOS-122"], upto: 2012, era: [2008, 2012], labels: true, legend: "makers" },
     beyond: { cam: { c: [178, 58], z: 1.3, p: 0, b: 0 }, base: "sat", fill: "outline", now: ["WOS-023", "WOS-123"], upto: 2017, era: [2015, 2017], arcs: ["WOS-023", "WOS-123"], notes: ["southwest"], legend: "makers" },
     honour: { cam: { c: [85.32, 23.16], z: 8.7, p: 40, b: -15 }, base: "paper", fill: "move:pathalgadi", now: ["WOS-024"], upto: 2019, era: [2017, 2019], labels: true, legend: "pathalgadi" },
@@ -269,8 +270,8 @@
     var start = CH.hero.cam;
     map = new maplibregl.Map({
       container: "sp-map", center: start.c, zoom: start.z, pitch: 0, bearing: 0, maxPitch: 70,
-      attributionControl: { compact: true }, interactive: true, scrollZoom: false, dragRotate: false, touchZoomRotate: false,
-      doubleClickZoom: false, keyboard: false, touchPitch: false, dragPan: !narrow(),
+      attributionControl: { compact: true }, interactive: true, scrollZoom: true, dragRotate: false, touchZoomRotate: true,
+      doubleClickZoom: true, keyboard: true, touchPitch: false, dragPan: true, cooperativeGestures: true,
       style: {
         version: 8,
         projection: { type: "globe" },
@@ -333,9 +334,10 @@
       }
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
+    map.addControl({ onAdd: storyControl, onRemove: function () {} }, "top-right");
     map.on("load", function () {
       try { map.setTerrain({ source: "dem", exaggeration: 1.5 }); } catch (e) { console.warn("terrain", e); }
-      addMarkers(); addNotes(); addInstitutions(); addCorps(); ribbon(); explorePanel(); observe();
+      addMarkers(); addNotes(); addInstitutions(); addCorps(); prepTimeline(); ribbon(); ribbonInput(); explorePanel(); observe();
       if (narrow()) document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(function (e) { e.classList.remove("maplibregl-compact-show"); e.removeAttribute("open"); });
       if (legEl) legEl.addEventListener("click", function () { legEl.classList.toggle("open"); });
       document.body.classList.add("sp-ready");
@@ -505,6 +507,8 @@
     var paper = (c.explore ? EX.base : c.base) === "paper";
     setBase(c.explore ? EX.base : c.base);
     setFill(c.explore ? EX.shade : c.fill, paper);
+    refreshDrape();
+    if (backEl) backEl.hidden = true;
     map.setLayoutProperty("d-label", "visibility", c.labels ? "visible" : "none");
     map.setLayoutProperty("d-min", "visibility", c.minerals ? "visible" : "none");
     corpMk.forEach(function (m) { m.getElement().hidden = !c.corps; });
@@ -520,7 +524,6 @@
     legend(c);
     ribbonEra(c);
     document.body.classList.toggle("sp-exploring", !!c.explore);
-    interactive(!!c.explore);
     fly(c.cam, id);
   }
   function fly(cam, id) {
@@ -530,9 +533,68 @@
     var opts = { center: cam.c, zoom: narrow() ? cam.z - 0.6 : cam.z, pitch: cam.p, bearing: cam.b, padding: pad, essential: true };
     if (REDUCE) map.jumpTo(opts); else map.flyTo(Object.assign(opts, { duration: cam.z < 3 || cam.z > 10.5 ? 4200 : 2800, curve: 1.5 }));
   }
-  function interactive(on) {
-    if (on) { map.scrollZoom.enable(); map.touchZoomRotate.enable(); map.dragPan.enable(); map.doubleClickZoom.enable(); map.keyboard.enable(); try { map.cooperativeGestures.enable(); } catch (e) {} }
-    else { map.scrollZoom.disable(); map.touchZoomRotate.disable(); map.doubleClickZoom.disable(); map.keyboard.disable(); if (narrow()) map.dragPan.disable(); try { map.cooperativeGestures.disable(); } catch (e) {} }
+  /* With terrain on, MapLibre caches the draped layers (paper, fills) per tile and does not
+     always redraw them after a paint change, so the satellite can stay on screen under a
+     paper chapter. Clearing the cache a few times while the transitions run fixes it. */
+  function refreshDrape() {
+    [60, 450, 1000, 1750].forEach(function (t) {
+      setTimeout(function () {
+        try { var tr = map.terrain; if (!tr) return; var sc = tr.tileManager || tr.sourceCache; sc.getRenderableTiles().forEach(function (tl) { tl.rtt = []; }); map.triggerRepaint(); } catch (e) {}
+      }, t);
+    });
+  }
+
+  /* ---------- zoom anywhere, a way back, and the sound switch ---------- */
+  var backEl, hintEl;
+  function storyControl() {
+    var d = document.createElement("div"); d.className = "maplibregl-ctrl sp-ctrl";
+    var touch = window.matchMedia("(pointer: coarse)").matches;
+    d.innerHTML = '<p class="sp-zoom-hint">' + (touch ? "Pinch to zoom, two fingers to move" : "Zoom: + and \u2212, or Ctrl/\u2318 + scroll") + "</p>" +
+      '<button type="button" class="sp-back" hidden>Back to the story view</button>';
+    backEl = d.querySelector(".sp-back"); hintEl = d.querySelector(".sp-zoom-hint");
+    backEl.addEventListener("click", function () { backEl.hidden = true; if (current && CH[current]) fly(CH[current].cam, current); });
+    map.on("movestart", function (e) {
+      if (!e.originalEvent) return;                       // the story's own flights carry no event
+      document.body.classList.add("sp-hint-done");
+      if (current && CH[current] && !CH[current].explore) backEl.hidden = false;
+    });
+    var sb = document.createElement("div"); sb.className = "sp-sound-box";
+    sb.innerHTML = '<button type="button" class="sp-sound" aria-pressed="false" hidden><span aria-hidden="true">\u266a</span> <b>Sound off</b></button><p class="sp-sound-cap" hidden></p>';
+    document.body.appendChild(sb);
+    sound(sb.querySelector(".sp-sound"), sb.querySelector(".sp-sound-cap"));
+    return d;
+  }
+  /* Theme sound: off until the reader turns it on. The recording is named on the map element
+     (data-sound, data-sound-credit) only once it has been chosen and cleared with AKHRA. */
+  function sound(btn, cap) {
+    var el = document.getElementById("sp-map"), src = el && el.getAttribute("data-sound");
+    if (!src) return;
+    btn.hidden = false;
+    var a = new Audio(); a.src = src; a.loop = true; a.preload = "none"; a.volume = 0;
+    var on = false, ft, TO = 0.45;
+    function fade(to, done) {
+      clearInterval(ft);
+      ft = setInterval(function () {
+        var v = a.volume + (to > a.volume ? 0.03 : -0.03);
+        if ((to > a.volume && v >= to) || (to <= a.volume && v <= to)) { a.volume = to; clearInterval(ft); if (done) done(); }
+        else a.volume = Math.max(0, Math.min(1, v));
+      }, 60);
+    }
+    function show() {
+      btn.setAttribute("aria-pressed", String(on)); btn.classList.toggle("is-on", on);
+      btn.querySelector("b").textContent = on ? "Sound on" : "Sound off";
+      cap.textContent = el.getAttribute("data-sound-credit") || ""; cap.hidden = !on || !cap.textContent;
+    }
+    function start() { return a.play().then(function () { fade(TO); }); }
+    btn.addEventListener("click", function () {
+      on = !on; show();
+      if (on) start().catch(function () { on = false; show(); });
+      else fade(0, function () { a.pause(); });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!on) return;
+      if (document.hidden) fade(0, function () { a.pause(); }); else start().catch(function () {});
+    });
   }
 
   /* ---------- legend ---------- */
@@ -564,52 +626,152 @@
     legEl.innerHTML = h; legEl.hidden = !h;
   }
 
-  /* ---------- chronology ribbon ---------- */
-  var ribEl = document.getElementById("sp-ribbon"), ribState = { era: null, now: [] };
+  /* ---------- the timeline: a running year, a film counter, and a way to travel ----------
+     Every chapter carries a span (era) and, when it stands at a moment, a scene year. Reading
+     panels and section titles keep the last chapter's values (worked out once, in page order).
+     The counter shows dated films made by the scene year, or within the span. Clicking or
+     using the arrow keys on the timeline scrolls the story to the chapter for that year. */
+  var ribEl = document.getElementById("sp-ribbon"), ribState = { c: null, shown: null }, STOPS = [];
+  function prepTimeline() {
+    var last = null;
+    [].slice.call(document.querySelectorAll("[data-ch]")).forEach(function (el) {
+      var id = el.getAttribute("data-ch"), c = CH[id]; if (!c) return;
+      if (c.era) {
+        var y = c.yr != null ? c.yr : (c.upto > 0 && c.upto < 9999 ? c.upto : (c.era[1] - c.era[0] > 12 ? null : c.era[1]));
+        last = { era: c.era, y: y };
+      }
+      if (!c._t) c._t = last;
+      if (el.classList.contains("sp-step") && c.era && !c.explore) STOPS.push({ id: id, el: el, era: c.era, y: last.y });
+    });
+    D.dated = D.films.filter(function (f) { return D.yr(f); });
+    D.undated = D.films.length - D.dated.length;
+    D.firstYr = Math.min.apply(null, D.dated.map(D.yr)); D.lastYr = Math.max.apply(null, D.dated.map(D.yr));
+  }
+  function madeBy(y) { return D.dated.filter(function (f) { return D.yr(f) <= y; }).length; }
+  function madeIn(a, b) { return D.dated.filter(function (f) { var y = D.yr(f); return y >= a && y <= b; }).length; }
+  function stopFor(y) {
+    var best = null, bs = 1e9;
+    function dist(s) { return y < s.era[0] ? s.era[0] - y : (y > s.era[1] ? y - s.era[1] : 0); }
+    STOPS.forEach(function (s) { var sp = s.era[1] - s.era[0], d = dist(s); if (sp > 12 || d > 3) return; var sc = d * 100 + sp; if (sc < bs) { bs = sc; best = s; } });
+    if (best) return best;
+    STOPS.forEach(function (s) { var sc = dist(s) * 100 + (s.era[1] - s.era[0]); if (sc < bs) { bs = sc; best = s; } });
+    return best;
+  }
+  function stopTitle(s) { var h = s.el.querySelector("h2, h3"); return h ? h.textContent.replace(/\s+/g, " ").trim() : ""; }
+  function goStop(s) {
+    if (!s) return;
+    s.el.scrollIntoView({ block: "center", behavior: "instant" });
+    /* images further down can still be loading and shift the page: check, and settle on the step */
+    setTimeout(function () {
+      var r = s.el.getBoundingClientRect(), mid = window.innerHeight / 2;
+      if (r.top > mid || r.bottom < mid) s.el.scrollIntoView({ block: "center", behavior: "instant" });
+      if (current !== s.id) { document.querySelectorAll("[data-ch]").forEach(function (x) { x.classList.toggle("is-active", x === s.el); }); apply(s.id); }
+    }, 300);
+  }
+  var RL = 0, RH = 58;
   function rx(y, w) {
-    var L = 34, R = w - 14, split = L + (R - L) * 0.2;
+    var L = RL + 10, R = w - 14, split = L + (R - L) * 0.2;
     if (y < 1990) return L + (split - L) * (Math.max(1850, y) - 1850) / 140;
     return split + 10 + (R - split - 10) * (Math.min(2026, y) - 1990) / 36;
   }
+  function yearAt(x, w) {
+    var L = RL + 10, R = w - 14, split = L + (R - L) * 0.2;
+    if (x < split + 5) return Math.round(1850 + 140 * (x - L) / (split - L));
+    return Math.floor(1990 + 36 * (x - split - 10) / (R - split - 10));
+  }
   function ribbon() {
     if (!ribEl) return;
-    var w = ribEl.clientWidth || window.innerWidth, h = 58, svg = [];
+    var w = ribEl.clientWidth || window.innerWidth, h = RH = ribEl.clientHeight || 58, svg = [], small = h < 56;
+    RL = small ? 78 : 98;
+    var ax = h - 16;
     svg.push('<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" xmlns="http://www.w3.org/2000/svg">');
+    svg.push('<g class="sp-r-count"><text class="sp-r-num" x="6" y="' + (small ? 22 : 27) + '">0</text>' +
+      '<text class="sp-r-cap" x="6" y="' + (small ? 34 : 40) + '"></text>' +
+      '<text class="sp-r-sub" x="6" y="' + (small ? 45 : 51) + '">+' + D.undated + " undated</text>" +
+      "<title>Films in the archive with a known year. " + D.undated + " more carry no year and are not counted.</title></g>");
+    svg.push('<line class="sp-r-sep" x1="' + (RL - 2) + '" x2="' + (RL - 2) + '" y1="8" y2="' + (h - 8) + '"/>');
     svg.push('<rect class="sp-r-era" x="0" y="4" width="0" height="' + (h - 8) + '" rx="3"/>');
-    svg.push('<line class="sp-r-axis" x1="34" x2="' + (w - 14) + '" y1="' + (h - 16) + '" y2="' + (h - 16) + '"/>');
+    svg.push('<line class="sp-r-axis" x1="' + (RL + 10) + '" x2="' + (w - 14) + '" y1="' + ax + '" y2="' + ax + '"/>');
     var split = rx(1989.99, w);
     svg.push('<text class="sp-r-break" x="' + (split + 5) + '" y="' + (h - 12) + '" text-anchor="middle">//</text>');
     var ticks = [1855, 1900, 1950, 1995, 2000, 2005, 2010, 2015, 2020, 2025];
-    if (w < 600) ticks = [1855, 1950, 1995, 2005, 2015, 2025];
-    ticks.forEach(function (y) { var x = rx(y, w); svg.push('<line class="sp-r-tick" x1="' + x + '" x2="' + x + '" y1="' + (h - 18) + '" y2="' + (h - 13) + '"/><text class="sp-r-lab" x="' + x + '" y="' + (h - 3) + '" text-anchor="middle">' + y + "</text>"); });
-    [[1855, "Hul"], [1899, "Ulgulan"], [1950, "Fifth Schedule"], [2000, "Statehood"]].forEach(function (e) { var x = rx(e[0], w); svg.push('<path class="sp-r-ev" d="M' + x + " " + (h - 22) + " l4 4 l-4 4 l-4 -4 z\"><title>" + e[0] + " · " + e[1] + "</title></path>"); });
+    if (w < 700) ticks = [1855, 1950, 1995, 2005, 2015, 2025];
+    ticks.forEach(function (y) { var x = rx(y, w); svg.push('<line class="sp-r-tick" x1="' + x + '" x2="' + x + '" y1="' + (ax - 2) + '" y2="' + (ax + 3) + '"/><text class="sp-r-lab" x="' + x + '" y="' + (h - 3) + '" text-anchor="middle">' + y + "</text>"); });
+    [[1855, "Santal Hul"], [1899, "Ulgulan"], [1950, "Fifth Schedule"], [2000, "Statehood"]].forEach(function (e) { var x = rx(e[0], w); svg.push('<path class="sp-r-ev" d="M' + x + " " + (ax - 6) + " l4 4 l-4 4 l-4 -4 z\"><title>" + e[0] + " · " + e[1] + "</title></path>"); });
     var stack = {};
-    D.films.filter(function (f) { return D.yr(f); }).sort(function (a, b) { return D.yr(a) - D.yr(b); }).forEach(function (f) {
-      var y = D.yr(f), n = stack[y] = (stack[y] || 0) + 1, x = rx(y + 0.5, w), cy = h - 24 - (n - 1) * 4.2;
+    D.dated.slice().sort(function (a, b) { return D.yr(a) - D.yr(b); }).forEach(function (f) {
+      var y = D.yr(f), n = stack[y] = (stack[y] || 0) + 1, x = rx(y + 0.5, w), cy = ax - 8 - (n - 1) * 3.6;
       if (cy < 6) return;
       svg.push('<circle class="sp-r-dot" data-id="' + esc(f.id) + '" data-y="' + y + '" cx="' + x.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="1.9" fill="' + D.color(f) + '"><title>' + esc(f.title) + " (" + y + ")</title></circle>");
     });
-    svg.push('<text class="sp-r-title" x="2" y="12">Films</text><text class="sp-r-title" x="2" y="23">by year</text>');
+    svg.push('<g class="sp-r-head is-off"><line x1="0" x2="0" y1="3" y2="' + (ax + 1) + '"/><path d="M-4.5 3 h9 l-4.5 5 z"/></g>');
+    svg.push('<line class="sp-r-hov" x1="-20" x2="-20" y1="4" y2="' + (ax + 1) + '"/>');
     svg.push("</svg>");
-    ribEl.innerHTML = svg.join("");
-    if (ribState.era) ribbonEra(ribState.c);
+    ribEl.innerHTML = svg.join("") + '<div class="sp-r-tipbox" hidden></div>';
+    ribState.shown = null;
+    if (ribState.c) ribbonEra(ribState.c, true);
   }
-  function ribbonEra(c) {
+  function countTo(el, n) {
+    var from = +el.getAttribute("data-n") || 0; el.setAttribute("data-n", n);
+    if (REDUCE || from === n) { el.textContent = n; return; }
+    var t0 = performance.now(), dur = Math.min(900, 120 + 25 * Math.abs(n - from));
+    (function step(t) { var k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(from + (n - from) * (1 - Math.pow(1 - k, 3))); if (k < 1 && +el.getAttribute("data-n") === n) requestAnimationFrame(step); })(t0);
+  }
+  function ribbonEra(c, redraw) {
     ribState.c = c; if (!ribEl) return;
-    document.body.classList.toggle("sp-no-ribbon", c.ribbon === false || !!c.explore);
-    var svg = ribEl.querySelector("svg"); if (!svg || !c.era) { ribState.era = null; return; }
-    ribState.era = c.era; var w = svg.width.baseVal.value, r = svg.querySelector(".sp-r-era");
-    var x0 = rx(c.era[0], w) - 4, x1 = rx(c.era[1] + 1, w) + 4;
+    document.body.classList.toggle("sp-no-ribbon", c.ribbon === false || !!c.explore || !c._t);
+    var svg = ribEl.querySelector("svg"), t = c._t; if (!svg || !t) return;
+    var w = svg.width.baseVal.value, r = svg.querySelector(".sp-r-era");
+    var x0 = rx(t.era[0], w) - 4, x1 = rx(t.era[1] + 1, w) + 4;
     r.setAttribute("x", x0); r.setAttribute("width", Math.max(8, x1 - x0));
     var now = (c.now === "placeevent" || c.now === "all") ? [] : (c.now || []);
     svg.querySelectorAll(".sp-r-dot").forEach(function (d) {
-      var y = +d.getAttribute("data-y"), inEra = y >= c.era[0] && y <= c.era[1], isNow = now.indexOf(d.getAttribute("data-id")) >= 0;
+      var y = +d.getAttribute("data-y"), inEra = y >= t.era[0] && y <= t.era[1], isNow = now.indexOf(d.getAttribute("data-id")) >= 0;
+      if (t.y != null && y > t.y) inEra = false;
       d.setAttribute("r", isNow ? 3.6 : (inEra ? 2.3 : 1.7));
       d.classList.toggle("is-out", !inEra && !isNow);
       d.classList.toggle("is-now", isNow);
     });
+    var head = svg.querySelector(".sp-r-head");
+    head.classList.toggle("is-off", t.y == null);
+    if (t.y != null) head.style.transform = "translateX(" + rx(t.y + 0.5, w).toFixed(1) + "px)";
+    var n, cap, val;
+    var small = RL < 90, label;
+    if (t.y != null) { n = madeBy(t.y); label = (n === 1 ? "film" : "films") + " made by " + t.y; cap = small ? (n === 1 ? "film" : "films") + " by " + t.y : label; val = t.y; }
+    else { var a = Math.max(t.era[0], D.firstYr), b = Math.min(t.era[1], D.lastYr); n = madeIn(a, b); label = "films dated " + a + "–" + b; cap = small ? "dated " + a + "–" + String(b).slice(2) : label; val = t.era[1]; }
+    countTo(svg.querySelector(".sp-r-num"), n);
+    svg.querySelector(".sp-r-cap").textContent = cap;
+    ribEl.setAttribute("aria-valuenow", Math.min(2026, val));
+    ribEl.setAttribute("aria-valuetext", n + " " + label);
   }
-  window.addEventListener("resize", function () { clearTimeout(ribbon._t); ribbon._t = setTimeout(function () { if (D.films) ribbon(); }, 200); });
+  function ribbonInput() {
+    if (!ribEl) return;
+    ribEl.removeAttribute("aria-hidden");
+    ribEl.setAttribute("role", "slider"); ribEl.setAttribute("tabindex", "0");
+    ribEl.setAttribute("aria-label", "Timeline. Choose a year to go to that part of the story");
+    ribEl.setAttribute("aria-valuemin", "1855"); ribEl.setAttribute("aria-valuemax", "2026");
+    function at(e) { var b = ribEl.getBoundingClientRect(), x = e.clientX - b.left; return x < RL + 4 ? null : Math.max(1855, Math.min(2026, yearAt(x, b.width))); }
+    ribEl.addEventListener("pointermove", function (e) {
+      var tb = ribEl.querySelector(".sp-r-tipbox"), hv = ribEl.querySelector(".sp-r-hov"), y = at(e);
+      if (y == null) { tb.hidden = true; hv.setAttribute("x1", -20); hv.setAttribute("x2", -20); return; }
+      var s = stopFor(y), w = ribEl.clientWidth, x = rx(y + 0.5, w);
+      hv.setAttribute("x1", x); hv.setAttribute("x2", x);
+      tb.innerHTML = "<b>" + y + "</b> · " + madeBy(y) + " films by then" + (s ? '<br><span>Go to: ' + esc(stopTitle(s)) + "</span>" : "");
+      tb.hidden = false; tb.style.left = Math.max(4, Math.min(w - 210, x - 100)) + "px";
+    });
+    ribEl.addEventListener("pointerleave", function () { var tb = ribEl.querySelector(".sp-r-tipbox"), hv = ribEl.querySelector(".sp-r-hov"); if (tb) tb.hidden = true; if (hv) { hv.setAttribute("x1", -20); hv.setAttribute("x2", -20); } });
+    ribEl.addEventListener("click", function (e) { var y = at(e); if (y != null) goStop(stopFor(y)); });
+    ribEl.addEventListener("keydown", function (e) {
+      var c = ribState.c, t = c && c._t, cur = t ? (t.y != null ? t.y : t.era[1]) : 1990, pts = STOPS.filter(function (s) { return s.y != null; }).sort(function (a, b) { return a.y - b.y; }), s = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") s = pts.filter(function (p) { return p.y > cur; })[0];
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") s = pts.filter(function (p) { return p.y < cur; }).pop();
+      else if (e.key === "Home") s = pts[0]; else if (e.key === "End") s = pts[pts.length - 1];
+      else return;
+      e.preventDefault(); goStop(s);
+      setTimeout(function () { ribEl.focus({ preventScroll: true }); }, 260);
+    });
+  }
+  window.addEventListener("resize", function () { clearTimeout(ribbon._t); ribbon._t = setTimeout(function () { if (D.dated) ribbon(); }, 200); });
 
   /* ---------- explore controls ---------- */
   function explorePanel() {
@@ -628,8 +790,8 @@
         EX.makers = on.length === box.querySelectorAll("input").length ? null : on; if (current === "explore") showFilms(CH.explore);
       });
     }
-    seg("[data-shade]", function (v) { EX.shade = v; if (current === "explore") { setFill(v, EX.base === "paper"); legend(CH.explore); } });
-    seg("[data-base]", function (v) { EX.base = v; if (current === "explore") { setBase(v); setFill(EX.shade, v === "paper"); } });
+    seg("[data-shade]", function (v) { EX.shade = v; if (current === "explore") { setFill(v, EX.base === "paper"); refreshDrape(); legend(CH.explore); } });
+    seg("[data-base]", function (v) { EX.base = v; if (current === "explore") { setBase(v); setFill(EX.shade, v === "paper"); refreshDrape(); } });
   }
   function seg(sel, fn) {
     var g = document.querySelector(sel); if (!g) return;
@@ -674,6 +836,7 @@
         parts.forEach(function (p, i) { if (p.getBoundingClientRect().top <= mid) cur = i; });
         links.forEach(function (a, i) { if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
         document.body.classList.toggle("sp-in-story", cur >= 0);
+        if (cur >= 0 && !markToc.hint) markToc.hint = setTimeout(function () { document.body.classList.add("sp-hint-done"); }, 15000);
       };
       window.addEventListener("scroll", function () { if (!tocTick) { tocTick = true; requestAnimationFrame(markToc); } }, { passive: true });
       markToc();
