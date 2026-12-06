@@ -57,6 +57,22 @@
   };
   var JH_C = [85.55, 23.62];
 
+  /* orientation labels for the two opening maps (k: country | sea | jh | state | city1 | city2; cap: national or state capital) */
+  var POL = [
+    ["country", "INDIA", [78.6, 19.6]], ["country", "PAKISTAN", [69.4, 28.6]], ["country", "CHINA", [86.0, 33.2]], ["country", "NEPAL", [83.9, 28.35]],
+    ["country", "BHUTAN", [90.45, 27.45]], ["country", "BANGLADESH", [90.2, 24.2]], ["country", "MYANMAR", [95.8, 21.4]], ["country", "SRI LANKA", [80.7, 7.7]],
+    ["sea", "Arabian Sea", [65.8, 15.5]], ["sea", "Bay of Bengal", [88.6, 16.0]], ["sea", "Indian Ocean", [79.0, 3.2]],
+    ["jh", "JHARKHAND", [85.75, 24.05]],
+    ["state", "BIHAR", [86.4, 26.15]], ["state", "WEST BENGAL", [88.5, 24.15]], ["state", "ODISHA", [84.5, 20.6]], ["state", "CHHATTISGARH", [82.0, 22.25]],
+    ["state", "UTTAR PRADESH", [82.3, 26.7]], ["state", "MADHYA PRADESH", [79.3, 23.6]],
+    ["city1", "New Delhi", [77.209, 28.6139], 1], ["city1", "Mumbai", [72.8777, 19.076]], ["city1", "Kolkata", [88.3639, 22.5726]], ["city1", "Chennai", [80.2707, 13.0827]],
+    ["city2", "Ranchi, state capital", [85.3096, 23.3441], 1], ["city2", "Patna", [85.1376, 25.5941]], ["city2", "Bhubaneswar", [85.8245, 20.2961]], ["city2", "Raipur", [81.6296, 21.2514]]
+  ];
+  function polLabels() {
+    return { type: "FeatureCollection", features: POL.map(function (r) { return { type: "Feature", properties: { k: r[0], t: r[1], cap: r[3] || 0 }, geometry: { type: "Point", coordinates: r[2] } }; }) };
+  }
+  var POL_LAYERS = ["pol-water", "pol-state", "pol-country", "pol-disputed", "pol-city", "pol-lab", "pol-lab2"];
+
   /* ---------- the chapters: camera and layers ----------
      cam: c [lng,lat], z zoom, p pitch, b bearing
      base: sat | paper     fill: none | outline | st | mined | overlap | move:<keys>
@@ -64,7 +80,29 @@
      era: [from, to] lit on the ribbon */
   var CH = {
     hero: { cam: { c: [83, 21], z: 2.6, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false },
+    prologue: { cam: { c: [84, 21.5], z: 2.95, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false, reading: true },
+    "p-where": { cam: { c: [80.5, 22.0], z: 3.5, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false },
+    india: { cam: { c: [80.5, 22.0], z: 4.15, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, legend: "where" },
+    eastern: { cam: { c: [85.2, 23.4], z: 5.95, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, legend: "where" },
     ground: { cam: { c: [85.5, 23.35], z: 7.15, p: 52, b: -18 }, base: "sat", fill: "outline", upto: 0, era: [1990, 2026], labels: true, legend: "ground" },
+    "p-maps": { cam: { c: [80.5, 22.0], z: 4.15, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false },
+    nolines: { cam: { c: [80.5, 22.0], z: 4.15, p: 0, b: 0 }, base: "sat", fill: "none", upto: 0, ribbon: false },
+    "read-signal": { cam: { c: [80.5, 22.0], z: 4.0, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, reading: true },
+    "read-india": { cam: { c: [80.5, 22.5], z: 4.4, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, reading: true },
+    "p-adivasi": { cam: { c: [85.2, 23.4], z: 5.95, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false },
+    "read-list": { cam: { c: [85.2, 23.4], z: 5.95, p: 0, b: 0 }, base: "paper", fill: "state", political: true, upto: 0, ribbon: false, reading: true },
+    "read-trail": { cam: { c: [86.0, 23.9], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "move:hul,ulgulan", upto: 0, ribbon: false, labels: true, reading: true },
+    "read-stone": { cam: { c: [85.32, 23.16], z: 8.3, p: 0, b: 0 }, base: "paper", fill: "move:pathalgadi", upto: 0, ribbon: false, labels: true, reading: true },
+    "p-counted": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "st", upto: 0, ribbon: false, labels: true, legend: "st" },
+    list: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "st", upto: 0, era: [1950, 2026], labels: true, legend: "st" },
+    schedule: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "schedule", upto: 0, era: [1950, 2026], labels: true, legend: "schedule" },
+    "p-extracted": { cam: { c: [85.6, 23.5], z: 7.0, p: 35, b: -10 }, base: "sat", fill: "mined", upto: 0, ribbon: false, legend: "mined" },
+    beneath: { cam: { c: [85.6, 23.5], z: 7.0, p: 35, b: -10 }, base: "sat", fill: "mined", minerals: true, upto: 0, era: [1950, 2026], legend: "minerals" },
+    corps: { cam: { c: [85.8, 23.3], z: 7.1, p: 30, b: 10 }, base: "sat", fill: "mined", corps: true, upto: 0, era: [1950, 2026], legend: "corps" },
+    "p-witnessed": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, ribbon: false, labels: true },
+    "read-outside": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, ribbon: false, labels: true, reading: true },
+    "read-paid": { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", upto: 0, ribbon: false, labels: true, inst: ["tri", "tsf"], reading: true },
+    all: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "none", now: "all", upto: 0, era: [1995, 2025], labels: true, inst: ["tri", "tsf"], legend: "makers" },
     risings: { cam: { c: [86.0, 23.9], z: 7.0, p: 40, b: 10 }, base: "sat", fill: "move:hul,ulgulan", upto: 0, era: [1855, 1900], notes: ["hul", "ulgulan"], legend: "risings" },
     counted: { cam: { c: [85.6, 23.62], z: 7.0, p: 0, b: 0 }, base: "paper", fill: "st", upto: 0, era: [1950, 2026], inst: ["tri"], labels: true, legend: "st" },
     koelkaro: { cam: { c: [85.15, 22.98], z: 9.2, p: 55, b: -20 }, base: "sat", fill: "move:koelkaro", now: ["WOS-116"], upto: 1995, era: [1995, 1995], notes: ["koelkaro"], legend: "makers" },
@@ -94,8 +132,8 @@
 
   function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
 
-  Promise.all(["films-all.json", "jharkhand-districts.geojson", "jharkhand-extraction.json", "film-places.json", "screenings.json"].map(function (f) { return getJSON("assets/data/" + f); }))
-    .then(function (r) { D.fa = r[0]; D.geo = r[1]; D.ext = r[2]; D.fp = r[3]; D.scr = r[4]; prepare(); fillText(); build(); })
+  Promise.all(["films-all.json", "jharkhand-districts.geojson", "jharkhand-extraction.json", "film-places.json", "screenings.json", "corporations.json"].map(function (f) { return getJSON("assets/data/" + f); }))
+    .then(function (r) { D.fa = r[0]; D.geo = r[1]; D.ext = r[2]; D.fp = r[3]; D.scr = r[4]; D.corp = r[5]; prepare(); fillText(); build(); })
     .catch(function (e) { console.error(e); var m = document.getElementById("sp-map"); if (m) m.classList.add("sp-map-failed"); });
 
   /* ---------- data preparation ---------- */
@@ -132,6 +170,7 @@
     D.geo.features.forEach(function (ft) {
       var n = ft.properties.name, p = ft.properties;
       p.short = short(n); p.mined = mined(n);
+      var xm = D.ext.districts[n]; p.minsym = xm ? xm.mined.filter(function (m) { return m !== "stone"; }).map(function (m) { return D.ext.symbols[m] || m; }).join(" \u00b7 ") : "";
       p.overlap = p.scheduled !== "none" && p.mined && !!(D.moveBy[n] || filmBy[n]);
       if (p.overlap) D.overlap.push(n);
     });
@@ -245,6 +284,8 @@
           dem: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 12,
             attribution: "Terrain: Mapzen terrain tiles, AWS Open Data" },
           hs: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 12 },
+          omt: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>' },
+          pol: { type: "geojson", data: polLabels() },
           districts: { type: "geojson", data: D.geo },
           arcs: { type: "geojson", data: arcsFor([]) },
           route: { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [PLACES.lohardaga, [84.85, 23.38], [85.05, 23.36], PLACES.ranchi] } } },
@@ -256,6 +297,10 @@
           { id: "hi", type: "raster", source: "hi", minzoom: 8, paint: { "raster-opacity": 0, "raster-opacity-transition": { duration: 800 }, "raster-saturation": -0.1, "raster-contrast": 0.05 } },
           { id: "paper", type: "background", paint: { "background-color": "#ddd2bd", "background-opacity": 0, "background-opacity-transition": { duration: 900 } } },
           { id: "hill", type: "hillshade", source: "hs", layout: { visibility: "none" }, paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#6b5d48", "hillshade-highlight-color": "#fbf6ea", "hillshade-accent-color": "#6b5d48" } },
+          { id: "pol-water", type: "fill", source: "omt", "source-layer": "water", layout: { visibility: "none" }, paint: { "fill-color": "#b9cdd2" } },
+          { id: "pol-state", type: "line", source: "omt", "source-layer": "boundary", minzoom: 3, filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]], layout: { visibility: "none", "line-join": "round" }, paint: { "line-color": "#8c7f6a", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.4, 6, 1.1], "line-opacity": 0.8 } },
+          { id: "pol-country", type: "line", source: "omt", "source-layer": "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1], ["!=", ["get", "disputed"], 1]], layout: { visibility: "none", "line-join": "round" }, paint: { "line-color": "#3d362d", "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.9, 6, 2.2] } },
+          { id: "pol-disputed", type: "line", source: "omt", "source-layer": "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["==", ["get", "disputed"], 1]], layout: { visibility: "none" }, paint: { "line-color": "#3d362d", "line-width": 1.3, "line-dasharray": [3, 2] } },
           { id: "d-fill", type: "fill", source: "districts", paint: { "fill-color": "#000", "fill-opacity": 0, "fill-opacity-transition": { duration: 700 } } },
           { id: "d-line", type: "line", source: "districts", paint: { "line-color": "#ffffff", "line-width": 0.8, "line-opacity": 0, "line-opacity-transition": { duration: 600 } } },
           { id: "d-hl", type: "line", source: "districts", filter: ["==", ["get", "name"], ""], paint: { "line-color": "#d4552b", "line-width": 3.2, "line-opacity": 0.95 } },
@@ -264,15 +309,33 @@
           { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": "#f6d29a", "line-width": 2.2, "line-dasharray": [2, 1.5] } },
           { id: "screen", type: "circle", source: "screen", layout: { visibility: "none" }, paint: { "circle-color": "#1f7a7a", "circle-opacity": 0.35, "circle-stroke-color": "#bff0ea", "circle-stroke-width": 2, "circle-radius": ["+", 7, ["*", 4, ["sqrt", ["get", "events"]]]] } },
           { id: "screen-label", type: "symbol", source: "screen", layout: { visibility: "none", "text-field": ["get", "label"], "text-font": FONT, "text-size": 12, "text-offset": [0, 2.2], "text-anchor": "top" }, paint: { "text-color": "#ffffff", "text-halo-color": "#0d3b3b", "text-halo-width": 1.6 } },
+          { id: "d-min", type: "symbol", source: "districts", filter: ["!=", ["get", "minsym"], ""], layout: { visibility: "none", "text-field": ["get", "minsym"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-letter-spacing": 0.04 },
+            paint: { "text-color": "#fff6e6", "text-halo-color": "rgba(20,18,16,.85)", "text-halo-width": 1.8 } },
           { id: "d-label", type: "symbol", source: "districts", layout: { visibility: "none", "text-field": ["get", "short"], "text-font": FONT, "text-size": 11, "text-letter-spacing": 0.04, "text-transform": "uppercase", "text-max-width": 7 },
-            paint: { "text-color": "#5c5346", "text-halo-color": "#ece5d6", "text-halo-width": 1.4, "text-opacity": 0.85 } }
+            paint: { "text-color": "#5c5346", "text-halo-color": "#ece5d6", "text-halo-width": 1.4, "text-opacity": 0.85 } },
+          { id: "pol-city", type: "circle", source: "pol", filter: ["in", ["get", "k"], ["literal", ["city1", "city2"]]], layout: { visibility: "none" },
+            paint: { "circle-radius": ["case", ["==", ["get", "cap"], 1], 4.5, 3], "circle-color": ["case", ["==", ["get", "cap"], 1], "#fbf7ee", "#3d362d"], "circle-stroke-color": "#3d362d", "circle-stroke-width": ["case", ["==", ["get", "cap"], 1], 2, 0],
+              "circle-opacity": ["step", ["zoom"], ["match", ["get", "k"], "city2", 0, 1], 4.6, 1], "circle-stroke-opacity": ["step", ["zoom"], ["match", ["get", "k"], "city2", 0, 1], 4.6, 1] } },
+          { id: "pol-lab", type: "symbol", source: "pol", filter: ["in", ["get", "k"], ["literal", ["country", "sea", "jh", "city1"]]], layout: { visibility: "none",
+              "text-field": ["get", "t"], "text-allow-overlap": true, "text-ignore-placement": true,
+              "text-font": ["match", ["get", "k"], "sea", ["literal", ["Noto Sans Italic"]], "jh", ["literal", ["Noto Sans Bold"]], "country", ["literal", ["Noto Sans Bold"]], ["literal", ["Noto Sans Regular"]]],
+              "text-size": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "k"], "jh", 12, "country", 11, "sea", 12.5, 12], 6, ["match", ["get", "k"], "jh", 17, "country", 14, "sea", 12.5, 12]],
+              "text-letter-spacing": ["match", ["get", "k"], "country", 0.2, "jh", 0.12, 0.02],
+              "text-anchor": ["match", ["get", "k"], "city1", "left", "center"], "text-offset": ["match", ["get", "k"], "city1", ["literal", [0.7, 0]], ["literal", [0, 0]]] },
+            paint: { "text-color": ["match", ["get", "k"], "jh", "#8a2d14", "sea", "#4b6a75", "country", "#5c5346", "#2c2722"], "text-halo-color": ["match", ["get", "k"], "sea", "#b9cdd2", "#efe8da"], "text-halo-width": ["match", ["get", "k"], "jh", 2.2, 1.5] } },
+          { id: "pol-lab2", type: "symbol", source: "pol", minzoom: 4.6, filter: ["in", ["get", "k"], ["literal", ["state", "city2"]]], layout: { visibility: "none",
+              "text-field": ["get", "t"], "text-allow-overlap": true, "text-ignore-placement": true,
+              "text-font": ["match", ["get", "k"], "city2", ["case", ["==", ["get", "cap"], 1], ["literal", ["Noto Sans Bold"]], ["literal", ["Noto Sans Regular"]]], ["literal", ["Noto Sans Regular"]]],
+              "text-size": ["match", ["get", "k"], "state", 12.5, 12.5], "text-letter-spacing": ["match", ["get", "k"], "state", 0.14, 0.01],
+              "text-anchor": ["match", ["get", "k"], "city2", "left", "center"], "text-offset": ["match", ["get", "k"], "city2", ["literal", [0.75, 0]], ["literal", [0, 0]]] },
+            paint: { "text-color": ["match", ["get", "k"], "state", "#5f533f", "#2c2722"], "text-halo-color": "#efe8da", "text-halo-width": 1.5 } }
         ]
       }
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
     map.on("load", function () {
       try { map.setTerrain({ source: "dem", exaggeration: 1.5 }); } catch (e) { console.warn("terrain", e); }
-      addMarkers(); addNotes(); addInstitutions(); ribbon(); explorePanel(); observe();
+      addMarkers(); addNotes(); addInstitutions(); addCorps(); ribbon(); explorePanel(); observe();
       if (narrow()) document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(function (e) { e.classList.remove("maplibregl-compact-show"); e.removeAttribute("open"); });
       if (legEl) legEl.addEventListener("click", function () { legEl.classList.toggle("open"); });
       document.body.classList.add("sp-ready");
@@ -329,6 +392,20 @@
     });
   }
 
+  var corpMk = [];
+  function addCorps() {
+    var ds = (D.corp && D.corp.districts) || {};
+    Object.keys(ds).forEach(function (k) {
+      var name = k.replace(/ \(.*\)$/, ""), at = D.cent[name]; if (!at) return;
+      var list = ds[k], el = document.createElement("button");
+      el.type = "button"; el.className = "sp-corp"; el.hidden = true;
+      el.innerHTML = "<i></i><span>" + esc(list.map(function (c) { return c.company.replace(/ \(Coal India\)/, ""); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ")) + "</span>";
+      el.setAttribute("aria-label", short(name) + ": " + list.map(function (c) { return c.company; }).join(", "));
+      el.addEventListener("click", function (e) { e.stopPropagation(); showInfo("<h4>" + esc(short(name)) + "</h4>" + list.map(function (c) { return "<p><b>" + esc(c.company) + "</b><br>" + esc(c.operation) + "</p>"; }).join("") + '<p class="sp-meta">Shown at the district, not the site. From public company information.</p>'); });
+      corpMk.push(new maplibregl.Marker({ element: el, anchor: "left", offset: [-7, 0] }).setLngLat(at).addTo(map));
+    });
+  }
+
   /* ---------- tooltip and info panel ---------- */
   var tipEl = document.getElementById("sp-tip"), infoEl = document.getElementById("sp-info");
   function tip(el, f) {
@@ -364,6 +441,7 @@
   function fillPaint(kind, paper) {
     var none = ["literal", "rgba(0,0,0,0)"];
     if (kind === "st") return ["step", ["get", "st_pct"], "#f1e9d8", 10, "#e6d3b2", 25, "#d3ae84", 45, "#b8794f", 65, "#8a3b1f"];
+    if (kind === "schedule") return ["match", ["get", "scheduled"], "full", "rgba(164,80,47,0.55)", "partial", "rgba(164,80,47,0.22)", "rgba(251,247,238,0.6)"];
     if (kind === "mined") return ["case", ["get", "mined"], paper ? "rgba(38,36,34,0.30)" : "rgba(20,20,20,0.45)", paper ? "rgba(251,247,238,0.6)" : "rgba(0,0,0,0)"];
     if (kind === "overlap") return ["case", ["get", "overlap"], paper ? "rgba(212,85,43,0.20)" : "rgba(212,85,43,0.35)", ["get", "mined"], "rgba(38,36,34,0.16)", paper ? "rgba(251,247,238,0.6)" : "rgba(0,0,0,0)"];
     if (kind && kind.indexOf("move:") === 0) {
@@ -388,17 +466,23 @@
   }
   function setFill(kind, paper) {
     map.setPaintProperty("d-fill", "fill-color", fillPaint(kind, paper));
+    if (kind === "state") {
+      map.setPaintProperty("d-fill", "fill-color", "#c4472a"); map.setPaintProperty("d-fill", "fill-opacity", 0.88);
+      map.setFilter("d-hl", ["in", ["get", "name"], ["literal", ["__"]]]); map.setPaintProperty("d-line", "line-opacity", 0);
+      return;
+    }
     var plain = kind === "none" || kind === "outline";
     if (plain && paper) { map.setPaintProperty("d-fill", "fill-color", "#fbf7ee"); map.setPaintProperty("d-fill", "fill-opacity", 0.6); }
     else map.setPaintProperty("d-fill", "fill-opacity", plain ? 0 : (kind === "st" ? 0.92 : 1));
+    if (kind === "schedule") map.setPaintProperty("d-line", "line-opacity", 0.55);
     var hl = hlNames(kind);
     map.setFilter("d-hl", ["in", ["get", "name"], ["literal", hl.length ? hl : ["__"]]]);
     map.setPaintProperty("d-hl", "line-color", kind === "overlap" ? "#d4552b" : (paper ? "#a4502f" : "#f6b27a"));
     if (kind === "none") map.setPaintProperty("d-line", "line-opacity", paper ? 0.45 : 0);
   }
   function showFilms(c) {
-    var lit = c.now === "placeevent" ? D.placed.filter(function (f) { return f.unit === "place or event"; }).map(function (f) { return f.id; }) : [];
-    var now = c.now === "placeevent" ? [] : (c.now || []);
+    var lit = c.now === "all" ? D.placed.map(function (f) { return f.id; }) : c.now === "placeevent" ? D.placed.filter(function (f) { return f.unit === "place or event"; }).map(function (f) { return f.id; }) : [];
+    var now = (c.now === "placeevent" || c.now === "all") ? [] : (c.now || []);
     markers.forEach(function (k) {
       var f = k.f, y = D.yr(f), cls = "hide";
       if (k.away) cls = now.indexOf(f.id) >= 0 ? "now" : "hide";
@@ -422,6 +506,10 @@
     setBase(c.explore ? EX.base : c.base);
     setFill(c.explore ? EX.shade : c.fill, paper);
     map.setLayoutProperty("d-label", "visibility", c.labels ? "visible" : "none");
+    map.setLayoutProperty("d-min", "visibility", c.minerals ? "visible" : "none");
+    corpMk.forEach(function (m) { m.getElement().hidden = !c.corps; });
+    document.body.classList.toggle("sp-reading", !!c.reading);
+    POL_LAYERS.forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", c.political ? "visible" : "none"); });
     map.setLayoutProperty("route", "visibility", c.route ? "visible" : "none");
     map.setLayoutProperty("screen", "visibility", c.screen ? "visible" : "none");
     map.setLayoutProperty("screen-label", "visibility", c.screen ? "visible" : "none");
@@ -455,6 +543,10 @@
   }
   function legendHTML(key) {
     if (key === "st") return "<b>Scheduled Tribe share, 2011</b>" + ["#f1e9d8:under 10%", "#e6d3b2:10\u201325%", "#d3ae84:25\u201345%", "#b8794f:45\u201365%", "#8a3b1f:65% and over"].map(function (s) { var p = s.split(":"); return '<span><i style="background:' + p[0] + '"></i>' + p[1] + "</span>"; }).join("") + '<span><i class="sp-k-sq"></i>Institution</span>';
+    if (key === "where") return '<b>Where Jharkhand is</b><span><i style="background:#c4472a"></i>Jharkhand</span><span><i style="background:#3d362d;height:3px"></i>International border</span><span><i style="background:repeating-linear-gradient(90deg,#3d362d 0 4px,transparent 4px 7px);height:2px"></i>Disputed boundary</span><span><i style="background:#8c7f6a;height:1px"></i>State border</span>';
+    if (key === "schedule") return '<b>Fifth Schedule, 2007 order</b><span><i style="background:rgba(164,80,47,0.55)"></i>Wholly Scheduled Area</span><span><i style="background:rgba(164,80,47,0.22)"></i>Scheduled in part</span><span><i style="background:rgba(251,247,238,0.9);border:1px solid #bbb"></i>Not scheduled</span>';
+    if (key === "minerals") return '<b>Reported mining, 2022</b><span><i style="background:rgba(20,20,20,.45)"></i>Mined district</span><span>C coal &middot; Fe iron &middot; Al bauxite</span><span>U uranium &middot; Cu copper &middot; Mi mica</span>';
+    if (key === "corps") return '<b>Who works the ground</b><span><i style="background:rgba(20,20,20,.45)"></i>Mined district</span><span><i class="sp-k-sq" style="background:#f2c27b"></i>Major companies, by district</span>';
     if (key === "risings") return '<b>Before the camera</b><span><i style="background:rgba(242,150,90,.7)"></i>Santal Hul, 1855\u201356</span><span><i style="background:rgba(242,150,90,.7)"></i>Birsa Munda\u2019s Ulgulan, 1899\u20131900</span>';
     if (key === "pathalgadi") return "<b>Films by who made them</b>" + makersKey() + '<span><i style="background:rgba(164,80,47,.5)"></i>Pathalgadi, 2017\u201319</span>';
     if (key === "screen") return '<b>Screenings by district</b><span><i class="sp-k-ring"></i>Size: number of events</span><span><i class="sp-k-sq"></i>Institution</span><small>Tata Steel Foundation: Samvaad 2014\u201321, Samuday Ke Saath 2022\u201323. Venues by district only.</small>';
@@ -509,7 +601,7 @@
     ribState.era = c.era; var w = svg.width.baseVal.value, r = svg.querySelector(".sp-r-era");
     var x0 = rx(c.era[0], w) - 4, x1 = rx(c.era[1] + 1, w) + 4;
     r.setAttribute("x", x0); r.setAttribute("width", Math.max(8, x1 - x0));
-    var now = c.now === "placeevent" ? [] : (c.now || []);
+    var now = (c.now === "placeevent" || c.now === "all") ? [] : (c.now || []);
     svg.querySelectorAll(".sp-r-dot").forEach(function (d) {
       var y = +d.getAttribute("data-y"), inEra = y >= c.era[0] && y <= c.era[1], isNow = now.indexOf(d.getAttribute("data-id")) >= 0;
       d.setAttribute("r", isNow ? 3.6 : (inEra ? 2.3 : 1.7));
@@ -572,6 +664,22 @@
         var id = hit.getAttribute("data-ch"); if (id !== current) apply(id);
       }, 150);
     }, { passive: true });
+    /* section navigation: one link per titled section, the current one marked */
+    var toc = document.getElementById("sp-toc"), parts = [].slice.call(document.querySelectorAll(".sp-part"));
+    if (toc && parts.length) {
+      toc.innerHTML = "<ol>" + parts.map(function (p) { return '<li><a href="#' + p.id + '">' + esc(p.getAttribute("data-title")) + "</a></li>"; }).join("") + "</ol>";
+      var links = [].slice.call(toc.querySelectorAll("a")), tocTick = false;
+      var markToc = function () {
+        tocTick = false; var mid = window.innerHeight * 0.55, cur = -1;
+        parts.forEach(function (p, i) { if (p.getBoundingClientRect().top <= mid) cur = i; });
+        links.forEach(function (a, i) { if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+        document.body.classList.toggle("sp-in-story", cur >= 0);
+      };
+      window.addEventListener("scroll", function () { if (!tocTick) { tocTick = true; requestAnimationFrame(markToc); } }, { passive: true });
+      markToc();
+    }
+    var strip = document.querySelector(".cm-strip"), sb = document.querySelector("[data-strip-pause]");
+    if (strip && sb) { var paused = REDUCE; var ap = function () { strip.classList.toggle("is-paused", paused); sb.textContent = paused ? "Play" : "Pause"; sb.setAttribute("aria-pressed", String(paused)); }; sb.addEventListener("click", function () { paused = !paused; ap(); }); ap(); }
     /* past the last step: keep the explore state but hide the overlays */
     var close = document.getElementById("refusals");
     if (close) new IntersectionObserver(function (en) { document.body.classList.toggle("sp-past-story", en[0].isIntersecting); }, { rootMargin: "0px 0px -40% 0px" }).observe(close);

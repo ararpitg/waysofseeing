@@ -1,4 +1,4 @@
-/* Ways of Seeing: guided story map (counter-mapping-story.html).
+/* Ways of Seeing: the Counter-Mapping story map (counter-mapping.html).
    Uses the site tokens from style.css (--ink, --accent, --off-white, fonts). */
 
 .sp-page { background: #101b26; }
@@ -168,6 +168,43 @@ body:not(.sp-ready) .sp-ribbon, .sp-no-ribbon .sp-ribbon, .sp-past-story .sp-rib
 .sp-noscript { position: relative; z-index: 3; background: var(--off-white); padding: 14px; text-align: center; font: 400 14px var(--font-ui); margin: 0; }
 
 /* ---------- phones and narrow screens ---------- */
+/* ---------- one story: section titles, reading panels, section navigation ---------- */
+.sp-story .sp-part-inner, .sp-story .sp-read-inner, .sp-toc a { pointer-events: auto; }
+.sp-part { min-height: 92vh; display: flex; align-items: center; justify-content: center; padding: 12vh 20px; }
+.sp-part-inner { max-width: 760px; text-align: center; color: var(--off-white); background: rgba(16,27,38,.72); border-top: 1px solid rgba(236,229,214,.35); border-bottom: 1px solid rgba(236,229,214,.35);
+  padding: 34px 40px 30px; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); box-shadow: 0 10px 50px rgba(0,0,0,.35); }
+.sp-part h2 { font: 500 clamp(32px, 5vw, 54px)/1.08 var(--font-body); margin: 0 0 14px; letter-spacing: -.01em; }
+.sp-part p { font: 400 18px/1.55 var(--font-body); margin: 0; opacity: .92; }
+.sp-read { padding: 14vh 20px 30vh; display: flex; justify-content: center; }
+.sp-read-inner { width: min(720px, 100%); background: rgba(240,234,221,.97); color: var(--ink); border-radius: 6px; padding: 38px 46px 30px; box-shadow: 0 12px 50px rgba(0,0,0,.3); }
+.sp-read-inner h3 { font: 600 21px/1.3 var(--font-body); margin: 26px 0 10px; }
+.sp-read-inner h3:first-child, .sp-read-inner .sp-tl:first-child h3 { margin-top: 0; }
+.sp-read-inner h3 span { display: block; font: 500 13px/1.4 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+.sp-read-inner p { font-size: 17px; line-height: 1.68; margin: 0 0 14px; }
+.sp-read-kicker { font: 500 12px/1.4 var(--font-ui) !important; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 8px !important; }
+.sp-read-lede { font-size: 19px !important; font-style: italic; color: var(--ink-soft); }
+.sp-tl { border-left: 2px solid rgba(164,80,47,.35); padding: 0 0 6px 20px; margin: 0 0 18px; }
+.sp-tl-year { font: 600 12.5px/1.2 var(--font-ui) !important; letter-spacing: .08em; color: var(--accent); margin: 0 0 4px !important; }
+.sp-pull { font: 500 23px/1.45 var(--font-body); margin: 0 0 22px; padding: 0 0 0 20px; border-left: 4px solid var(--accent); color: var(--ink); }
+.sp-note, .sp-turn { font-style: italic; color: var(--ink-soft); border-top: 1px solid rgba(38,36,34,.15); padding-top: 14px; }
+body.sp-reading .sp-shade { background: rgba(16,27,38,.45); }
+.sp-eyebrow-gap { margin-top: 44px !important; }
+.sp-close .cm-strip-wrap { margin: 6px 0 10px; }
+.sp-close .cm-refs { font: 400 14px/1.55 var(--font-ui); padding-left: 0; list-style: none; }
+.sp-close .cm-refs li { margin: 0 0 8px; padding-left: 22px; text-indent: -22px; }
+.sp-toc { position: fixed; z-index: 4; top: 12px; left: 50%; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.sp-in-story:not(.sp-past-story) .sp-toc { opacity: 1; }
+.sp-in-story:not(.sp-past-story) .sp-toc a { pointer-events: auto; }
+.sp-toc ol { display: flex; gap: 4px; list-style: none; margin: 0; padding: 4px; background: rgba(16,27,38,.78); border-radius: 999px; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sp-toc a { display: block; font: 500 12.5px/1 var(--font-ui); color: rgba(236,229,214,.8); text-decoration: none; border: 0; padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+.sp-toc a:hover { color: #fff; background: rgba(255,255,255,.1); }
+.sp-toc a[aria-current] { background: var(--accent); color: #fff; }
+.sp-corp { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; cursor: pointer; }
+.sp-corp[hidden] { display: none; }
+.sp-corp i { width: 12px; height: 12px; background: #f2c27b; border: 2px solid #262422; flex: none; }
+.sp-corp span { font: 500 11.5px var(--font-ui); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.95); white-space: nowrap; }
+.sp-part[id], .sp-read[id], .sp-step[id] { scroll-margin-top: 0; }
+
 @media (max-width: 860px) {
   .sp-step { padding: 0 12px; align-items: flex-end; min-height: 165vh; }
   .sp-kicker { font-size: 11px; }
@@ -189,4 +226,13 @@ body:not(.sp-ready) .sp-ribbon, .sp-no-ribbon .sp-ribbon, .sp-past-story .sp-rib
   .sp-step-explore { min-height: 140vh; }
   .sp-card-explore { position: relative; top: 0; }
   .sp-label { font-size: 11.5px; }
+  .sp-toc { display: none; }
+  .sp-part { min-height: 80vh; padding: 14vh 12px; }
+  .sp-part-inner { padding: 24px 20px 22px; }
+  .sp-part p { font-size: 16px; }
+  .sp-read { padding: 12vh 10px 24vh; }
+  .sp-read-inner { padding: 22px 20px 16px; }
+  .sp-read-inner p { font-size: 15.5px; line-height: 1.6; }
+  .sp-pull { font-size: 19px; }
+  .sp-corp span { display: none; }
 }

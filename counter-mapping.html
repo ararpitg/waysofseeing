@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light only">
 <title>Counter-Mapping — Ways of Seeing</title>
-<meta name="description" content="Indigenous counter-mapping in Jharkhand, India: a story map in three readings and three maps, on critical cartography, the Adivasi question, documentary film and its funders, mining, and resistance.">
+<meta name="description" content="Indigenous counter-mapping in Jharkhand, India: one guided story map of critical cartography, the Adivasi question, the state's count, mining, and thirty years of Adivasi documentary film, 1995&ndash;2025.">
 <link rel="canonical" href="https://waysofseeing.in/counter-mapping.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Indigenous Counter-Mapping: Who Draws the Land in Jharkhand?">
-<meta property="og:description" content="Indigenous counter-mapping in Jharkhand, India: a story map in three readings and three maps, on critical cartography, the Adivasi question, documentary film and its funders, mining, and resistance.">
+<meta property="og:description" content="Maps, documentary film, and Adivasi claims to ground in Jharkhand, India, told as one guided story map.">
 <meta property="og:url" content="https://waysofseeing.in/counter-mapping.html">
 <meta property="og:image" content="https://waysofseeing.in/assets/img/lohardaga-bauxite-sentinel2.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.css">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/story-map.css?v=3">
 </head>
-<body class="wos-site sm-page">
+<body class="wos-site sp-page">
 
 <header class="site-header wos-tabsbar">
   <div class="wrap">
@@ -35,114 +36,145 @@
   </div>
 </header>
 
-<header class="sm-hero" id="top">
-  <div class="sm-hero-inner">
-    <p class="sm-eyebrow"><a href="index.html">Ways of Seeing</a> &middot; Counter-Mapping</p>
+<!-- The map sits behind the whole story; the sections scroll over it. -->
+<div id="sp-map" class="sp-map" role="img" aria-label="Map of Jharkhand that moves with the story. Every step is also described in text."></div>
+<div class="sp-shade" aria-hidden="true"></div>
+
+<nav id="sp-toc" class="sp-toc" aria-label="Sections"></nav>
+<div id="sp-ribbon" class="sp-ribbon" aria-hidden="true"></div>
+<div id="sp-legend" class="sp-legend" aria-live="polite" hidden></div>
+<div id="sp-tip" class="sp-tip" role="tooltip" hidden></div>
+<aside id="sp-info" class="sp-info" aria-live="polite" hidden></aside>
+
+<main class="sp-story">
+
+<header class="sp-hero" id="top" data-ch="hero">
+  <div class="sp-hero-inner">
+    <p class="sp-eyebrow"><a href="index.html">Ways of Seeing</a> &middot; Counter-Mapping</p>
     <h1>Indigenous Counter-Mapping: Who Draws the Land in Jharkhand?</h1>
-    <p class="sm-sub">Maps, documentary film, and Adivasi claims to ground, told as a story in three readings and three maps.</p>
-    <p class="sm-byline">Arpit Gaind &middot; Begun in <em>Data and Society</em> (DH 221, Winter 2026) and developed in <em>Critical Cartography and Theories of Mapping</em> (DH 260, Fall 2026) with Dr. Nour Joudah, UCLA &middot; Version 2, November 2026</p>
-    <div class="sm-hero-actions">
-      <a class="sm-scrollcue" href="#prologue">Scroll to begin <span aria-hidden="true">&darr;</span></a>
-      <a class="sm-scrollcue sm-storylink" href="counter-mapping-story.html">Or take the guided story map: thirty years of films, 1995&ndash;2025 <span aria-hidden="true">&rarr;</span></a>
-    </div>
+    <p class="sp-sub">Maps, documentary film, and Adivasi claims to ground in Jharkhand, India: thirty years of Indigenous documentary, from a film against a dam in 1995 to the state&rsquo;s own tribal film festival in 2025, told as one story.</p>
+    <p class="sp-byline">Arpit Gaind &middot; Begun in <em>Data and Society</em> (DH 221, Winter 2026) and developed in <em>Critical Cartography and Theories of Mapping</em> (DH 260, Fall 2026) with Dr. Nour Joudah, UCLA &middot; Version 3, December 2026</p>
+    <p class="sp-how">Scroll, and the map moves with the story. Each film stands at the district its own record names, never closer. At the end, the controls are yours.</p>
+    <a class="sp-scrollcue" href="#prologue">Begin <span aria-hidden="true">&darr;</span></a>
   </div>
 </header>
 
-<nav class="sm-chapters" aria-label="Chapters">
-  <ol>
-    <li><a href="#maps">What a Map Does</a></li>
-    <li><a href="#adivasi">The Adivasi Question</a></li>
-    <li><a href="#media">Why Map Media</a></li>
-    <li><a href="#counted">Map 1 &middot; The Counted</a></li>
-    <li><a href="#extracted">Map 2 &middot; The Extracted</a></li>
-    <li><a href="#witnessed">Map 3 &middot; The Witnessed</a></li>
-    <li><a href="#refusals">Refusals</a></li>
-    <li><a href="counter-mapping-story.html">Guided Story Map &rarr;</a></li>
-  </ol>
-</nav>
-
-<main class="sm">
-
-<section class="sm-prose" id="prologue">
-  <blockquote class="sm-pull">If the state maps Adivasi land in order to turn it into data, parcels to be listed, leased, and auctioned, how might a counter-map make Indigenous spatial knowledge visible without exposing it to the same gaze?</blockquote>
-  <p>That question began as a fork from my dissertation. The dissertation studies how Adivasi (Indigenous) media collectives in Jharkhand, India, make films and keep records against the categories the state uses to describe them. The fork moved from the cinematic frame to the spatial database: from studying Adivasi media to asking what kind of map it might need.</p>
-  <p>The page that follows is built in two movements. The first is a reading of the scholarship, in three short chapters: what critical cartographers have said a map does, how those arguments land on the Adivasi question in India, and why a map of Adivasi <em>media</em>, rather than of Adivasi land, is the counter-map worth drawing. The second is three maps. The first draws Jharkhand as the state counts it, by Scheduled Tribe. The second draws it as capital sees it, by mineral and company. The third, the counter-map, draws the documentary record itself on the same ground. You scroll through each map with a guide, and at the end of each you take the controls.</p>
-  <p class="sm-note">One rule holds throughout. The first and third maps never go finer than a district. The second, capital&rsquo;s map, can zoom to a rooftop, and the reason it is allowed to is part of the argument.</p>
+<section class="sp-read" id="prologue" data-ch="prologue">
+  <div class="sp-read-inner">
+    <blockquote class="sp-pull">If the state maps Adivasi land in order to turn it into data, parcels to be listed, leased, and auctioned, how might a counter-map make Indigenous spatial knowledge visible without exposing it to the same gaze?</blockquote>
+    <p>That question began as a fork from my dissertation. The dissertation studies how Adivasi (Indigenous) media collectives in Jharkhand, India, make films and keep records against the categories the state uses to describe them. The fork moved from the cinematic frame to the spatial database: from studying Adivasi media to asking what kind of map it might need.</p>
+    <p>The story moves in six sections. It locates the ground; reads what critical cartographers have said a map does, and how that lands on the Adivasi question in India; and then draws Jharkhand three ways: as the state counts it, by Scheduled Tribe; as capital extracts it, by mineral and company; and as thirty years of documentary film have witnessed it. The map behind the text moves with the story, and at the end you take the controls.</p>
+    <p class="sp-note">One rule holds throughout. Nothing on this map is placed finer than a district. The camera comes closer only to what capital has built, the mines, dams, and plants the satellite already sees, and the reason it is allowed to is part of the argument.</p>
+  </div>
 </section>
 
-<!-- ==================== CHAPTER 1 ==================== -->
-<section class="sm-chapter" id="maps">
-  <div class="sm-chapter-head">
-    <p class="sm-eyebrow">Chapter 1 &middot; The basics</p>
+<section class="sp-part" id="where" data-ch="p-where" data-title="Where the Ground Is">
+  <div class="sp-part-inner">
+    <h2>Where the Ground Is</h2>
+    <p>Before any film, the ground itself: where India is, where Jharkhand sits within it, and what the plateau holds.</p>
+  </div>
+</section>
+
+<section class="sp-step" id="india" data-ch="india" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">Where in the world</p>
+    <h2>India, and Jharkhand within It</h2>
+    <p>India lies in South Asia, a peninsula between the Arabian Sea and the Bay of Bengal, bordered by Pakistan, China, Nepal, Bhutan, Bangladesh, and Myanmar. It is a union of 28 states and eight union territories.</p>
+    <p>Jharkhand, in red, is one of those states, in the east of the country, inland from Kolkata and the Bay of Bengal. It covers about 80,000 square kilometres, roughly the size of Austria or South Carolina and about 2.4 per cent of India&rsquo;s land. The 2011 Census counted about 33 million people there.</p>
+  </div>
+</section>
+<section class="sp-step" id="eastern" data-ch="eastern" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">Eastern India</p>
+    <h2>Five Neighbours and a Capital</h2>
+    <p>Jharkhand borders five states: Bihar to the north, from which it was carved in November 2000; West Bengal to the east; Odisha to the south; Chhattisgarh to the west; and Uttar Pradesh to the northwest.</p>
+    <p>Its capital, Ranchi, is about 320 kilometres (200 miles) west of Kolkata and about 1,000 kilometres (620 miles) southeast of New Delhi. From here the map tilts down onto the plateau itself.</p>
+  </div>
+</section>
+<section class="sp-step" id="ground" data-ch="ground" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">Jharkhand &middot; the ground</p>
+    <h2>A Plateau Carved into a State</h2>
+    <p>Jharkhand lies on the Chotanagpur plateau, the upland of eastern India. Its hills and forests hold a large share of India&rsquo;s coal, iron ore, and bauxite. It became a state, carved from Bihar, in November 2000.</p>
+    <p><em>Adivasi</em>, &ldquo;original inhabitants,&rdquo; is the name the plateau&rsquo;s peoples took up through the Adivasi Mahasabha, the Adivasi general assembly, in the 1930s; Indigenous is the international term. The 2011 Census, still India&rsquo;s most recent, counted about 26 per cent of Jharkhand&rsquo;s people as Scheduled Tribes.</p>
+    <p class="sp-band"><span>jal</span> &middot; <span>jangal</span> &middot; <span>zameen</span><small>water, forest, land</small></p>
+  </div>
+</section>
+<section class="sp-part" id="maps" data-ch="p-maps" data-title="What a Map Does">
+  <div class="sp-part-inner">
     <h2>What a Map Does</h2>
-    <p class="sm-lede">Most of us learned maps as windows: the better the map, the clearer the glass. Critical cartography begins by giving that idea a history, and then by asking who built the window and what it was built to show.</p>
-  </div>
-
-  <ol class="sm-timeline">
-    <li class="sm-tl-item">
-      <span class="sm-tl-year">1953&ndash;1995</span>
-      <h3>The map as a clear signal <span>Arthur H. Robinson</span></h3>
-      <p>After the Second World War, Robinson remade American academic cartography as a science of design. His aim was what he called map effectiveness: a map succeeds when its reader receives, without noise, the information the cartographer meant to send (Kitchin and Dodge 2007, citing Robinson et al. 1995). Matthew Edney shows how Robinson used the history of cartography itself to define what proper academic cartography should be after 1945 (Edney 2005). In this model the map is a channel, and every problem is a technical one.</p>
-    </li>
-    <li class="sm-tl-item">
-      <span class="sm-tl-year">1988&ndash;1989</span>
-      <h3>The map as power <span>J. B. Harley</span></h3>
-      <p>Harley asked what the clear channel leaves out. He proposed reading maps as &ldquo;thick&rdquo; texts, a socially constructed form of knowledge whose silences are as deliberate as its lines. The maps of states, he argued, carry the state&rsquo;s interests most effectively when they look most neutral (Harley 1988; 1989). For Harley the measured map is not a lie, but it is never only a picture of the land: it is also an instrument for holding it.</p>
-    </li>
-    <li class="sm-tl-item">
-      <span class="sm-tl-year">1992&ndash;2010</span>
-      <h3>The mask <span>Denis Wood</span></h3>
-      <p>Wood pushed further. Cartographers, he argued, have pretended that a map&rsquo;s authority comes from its resemblance to the world; in fact it comes from its mask of detached neutrality, an authority it takes from the institution that made it and then hides (Wood 1993a). Maps work by serving interests, and the work is done best when no one sees it being done (Wood 1992; Wood, Fels, and Krygier 2010). Wood also faulted Harley for never letting go of the map as a representation of reality, a picture rather than a proposition (Wood 1993b).</p>
-    </li>
-    <li class="sm-tl-item sm-tl-key">
-      <span class="sm-tl-year">1995</span>
-      <h3>Counter-mapping <span>Nancy Lee Peluso</span></h3>
-      <p>In Kalimantan, Indonesia, forest communities drew sketch maps of territory they claimed by custom, using the state&rsquo;s own techniques to assert rights the official forest map ignored or criminalized. Peluso named the practice counter-mapping (Peluso 1995). She also named its risk. A counter-map wins by speaking the state&rsquo;s cartographic language, so its gains are recorded in the terms of the apparatus it contests. A claim that can be drawn on a map can be answered on a map.</p>
-    </li>
-    <li class="sm-tl-item">
-      <span class="sm-tl-year">1997 &amp; 2010</span>
-      <h3>Mapping India <span>Matthew Edney &middot; Sumathi Ramaswamy</span></h3>
-      <p>For India the argument has its own literature. Edney shows that the British surveys of 1765&ndash;1843 did not simply record India; they constructed it as a single, knowable, governable space, so that the empire and its map were made together (Edney 1997). Ramaswamy follows the nation into a different kind of map: Mother India, the goddess drawn onto the outline of the territory, a &ldquo;barefoot cartography&rdquo; of popular prints that made the map an object of devotion (Ramaswamy 2010). Between them, the subcontinent&rsquo;s maps are shown to be acts of rule and acts of feeling, and rarely neutral either way.</p>
-    </li>
-    <li class="sm-tl-item">
-      <span class="sm-tl-year">2006</span>
-      <h3>Critical cartography <span>Jeremy Crampton &middot; John Krygier</span></h3>
-      <p>Crampton and Krygier define critical cartography as a &ldquo;one-two punch&rdquo;: new mapping practices joined to theoretical critique, linking geographic knowledge to power and therefore to politics (Crampton and Krygier 2006). They note that mapping has been slipping out of the hands of the elites who long controlled it, the great map houses, the state, and the academy, into counter-mappings, participatory GIS, artists, and anyone with open-source tools. The map you are about to use is one small instance of that slippage.</p>
-    </li>
-    <li class="sm-tl-item">
-      <span class="sm-tl-year">2007</span>
-      <h3>The map as practice <span>Rob Kitchin &middot; Martin Dodge</span></h3>
-      <p>Kitchin and Dodge propose that a map is not a finished object but something brought into being each time it is used: ontogenetic rather than ontic, always a mapping rather than a map (Kitchin and Dodge 2007). If maps are made in use, then who uses a map, for what task, and with what tools, is part of what the map is. A cadastral sheet read by a revenue officer and the same sheet read by a village elder are, in this sense, two different maps.</p>
-    </li>
-    <li class="sm-tl-item">
-      <span class="sm-tl-year">1998&ndash;2022</span>
-      <h3>Beyond the grid <span>Performance cartography &middot; Indigenous visions</span></h3>
-      <p>Not every map is drawn. Woodward and Lewis describe performance cartography: chant, dance, procession, place name, or story whose purpose is to hold spatial knowledge (Woodward and Lewis 1998). Kalani Akana reads Kaua&lsquo;i this way, through the chants, sayings, and place names that mapped the island long before Cook&rsquo;s charts (Akana 2013). The Zuni map art project painted homelands as story and relation rather than measured distance (Enote and McLerran 2011). Nour Joudah&rsquo;s work on Palestine and Hawai&lsquo;i reads Indigenous mapping as a way of picturing decolonized futures, and of holding time as continuity rather than as a story of loss (Joudah 2022).</p>
-    </li>
-  </ol>
-
-  <div class="sm-prose">
-    <p class="sm-turn">The question this page asks, then, is no longer whether a map is accurate. It is whose map, made in use by whom, and built to see what.</p>
+    <p>Most of us learned maps as windows: the better the map, the clearer the glass. Critical cartography begins by giving that idea a history, and then by asking who built the window and what it was built to show.</p>
   </div>
 </section>
 
-<!-- ==================== CHAPTER 2 ==================== -->
-<section class="sm-chapter" id="adivasi">
-  <div class="sm-chapter-head">
-    <p class="sm-eyebrow">Chapter 2 &middot; India and Jharkhand</p>
-    <h2>The Adivasi Question</h2>
-    <p class="sm-lede">The Indian constitution already maps Indigeneity twice: once as a list of people, once as a map of land. The two do not always line up, and much of Adivasi politics happens in the gap between them.</p>
+<section class="sp-step" id="nolines" data-ch="nolines" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">The view from above</p>
+    <h2>A Country with No Lines</h2>
+    <p>India as the Sentinel-2 satellites saw it in 2024, stitched into a cloudless mosaic. There are no borders, no state lines, no names. Every boundary on a map of India was drawn onto an image like this by someone, for some purpose.</p>
   </div>
+</section>
 
-  <div class="sm-prose">
+<section class="sp-read" id="signal" data-ch="read-signal">
+  <div class="sp-read-inner">
+      <div class="sp-tl"><p class="sp-tl-year">1953&ndash;1995</p><h3>The map as a clear signal <span>Arthur H. Robinson</span></h3>
+        <p>After the Second World War, Robinson remade American academic cartography as a science of design. His aim was what he called map effectiveness: a map succeeds when its reader receives, without noise, the information the cartographer meant to send (Kitchin and Dodge 2007, citing Robinson et al. 1995). Matthew Edney shows how Robinson used the history of cartography itself to define what proper academic cartography should be after 1945 (Edney 2005). In this model the map is a channel, and every problem is a technical one.</p></div>
+      <div class="sp-tl"><p class="sp-tl-year">1988&ndash;1989</p><h3>The map as power <span>J. B. Harley</span></h3>
+        <p>Harley asked what the clear channel leaves out. He proposed reading maps as &ldquo;thick&rdquo; texts, a socially constructed form of knowledge whose silences are as deliberate as its lines. The maps of states, he argued, carry the state&rsquo;s interests most effectively when they look most neutral (Harley 1988; 1989). For Harley the measured map is not a lie, but it is never only a picture of the land: it is also an instrument for holding it.</p></div>
+      <div class="sp-tl"><p class="sp-tl-year">1992&ndash;2010</p><h3>The mask <span>Denis Wood</span></h3>
+        <p>Wood pushed further. Cartographers, he argued, have pretended that a map&rsquo;s authority comes from its resemblance to the world; in fact it comes from its mask of detached neutrality, an authority it takes from the institution that made it and then hides (Wood 1993a). Maps work by serving interests, and the work is done best when no one sees it being done (Wood 1992; Wood, Fels, and Krygier 2010). Wood also faulted Harley for never letting go of the map as a representation of reality, a picture rather than a proposition (Wood 1993b).</p></div>
+      <div class="sp-tl"><p class="sp-tl-year">1995</p><h3>Counter-mapping <span>Nancy Lee Peluso</span></h3>
+        <p>In Kalimantan, Indonesia, forest communities drew sketch maps of territory they claimed by custom, using the state&rsquo;s own techniques to assert rights the official forest map ignored or criminalized. Peluso named the practice counter-mapping (Peluso 1995). She also named its risk. A counter-map wins by speaking the state&rsquo;s cartographic language, so its gains are recorded in the terms of the apparatus it contests. A claim that can be drawn on a map can be answered on a map.</p></div>
+  </div>
+</section>
+
+<section class="sp-read" id="practice" data-ch="read-india">
+  <div class="sp-read-inner">
+      <div class="sp-tl"><p class="sp-tl-year">1997 &amp; 2010</p><h3>Mapping India <span>Matthew Edney &middot; Sumathi Ramaswamy</span></h3>
+        <p>For India the argument has its own literature. Edney shows that the British surveys of 1765&ndash;1843 did not simply record India; they constructed it as a single, knowable, governable space, so that the empire and its map were made together (Edney 1997). Ramaswamy follows the nation into a different kind of map: Mother India, the goddess drawn onto the outline of the territory, a &ldquo;barefoot cartography&rdquo; of popular prints that made the map an object of devotion (Ramaswamy 2010). Between them, the subcontinent&rsquo;s maps are shown to be acts of rule and acts of feeling, and rarely neutral either way.</p></div>
+      <div class="sp-tl"><p class="sp-tl-year">2006</p><h3>Critical cartography <span>Jeremy Crampton &middot; John Krygier</span></h3>
+        <p>Crampton and Krygier define critical cartography as a &ldquo;one-two punch&rdquo;: new mapping practices joined to theoretical critique, linking geographic knowledge to power and therefore to politics (Crampton and Krygier 2006). They note that mapping has been slipping out of the hands of the elites who long controlled it, the great map houses, the state, and the academy, into counter-mappings, participatory GIS, artists, and anyone with open-source tools. The map behind this page is one small instance of that slippage.</p></div>
+      <div class="sp-tl"><p class="sp-tl-year">2007</p><h3>The map as practice <span>Rob Kitchin &middot; Martin Dodge</span></h3>
+        <p>Kitchin and Dodge propose that a map is not a finished object but something brought into being each time it is used: ontogenetic rather than ontic, always a mapping rather than a map (Kitchin and Dodge 2007). If maps are made in use, then who uses a map, for what task, and with what tools, is part of what the map is. A cadastral sheet read by a revenue officer and the same sheet read by a village elder are, in this sense, two different maps.</p></div>
+      <div class="sp-tl"><p class="sp-tl-year">1998&ndash;2022</p><h3>Beyond the grid <span>Performance cartography &middot; Indigenous visions</span></h3>
+        <p>Not every map is drawn. Woodward and Lewis describe performance cartography: chant, dance, procession, place name, or story whose purpose is to hold spatial knowledge (Woodward and Lewis 1998). Kalani Akana reads Kaua&lsquo;i this way, through the chants, sayings, and place names that mapped the island long before Cook&rsquo;s charts (Akana 2013). The Zuni map art project painted homelands as story and relation rather than measured distance (Enote and McLerran 2011). Nour Joudah&rsquo;s work on Palestine and Hawai&lsquo;i reads Indigenous mapping as a way of picturing decolonized futures, and of holding time as continuity rather than as a story of loss (Joudah 2022).</p></div>
+      <p class="sp-turn">The question this page asks, then, is no longer whether a map is accurate. It is whose map, made in use by whom, and built to see what.</p>
+  </div>
+</section>
+
+<section class="sp-part" id="adivasi" data-ch="p-adivasi" data-title="The Adivasi Question">
+  <div class="sp-part-inner">
+    <h2>The Adivasi Question</h2>
+    <p>The Indian constitution already maps Indigeneity twice: once as a list of people, once as a map of land. The two do not always line up, and much of Adivasi politics happens in the gap between them.</p>
+  </div>
+</section>
+
+<section class="sp-read" id="list-map" data-ch="read-list">
+  <div class="sp-read-inner">
     <h3>Two instruments: a list and a map</h3>
     <p>Adivasi, &ldquo;first dwellers,&rdquo; is the self-name many Indigenous communities in India use. The state&rsquo;s word is Scheduled Tribe. In the 2011 Census about 104 million people, 8.6 per cent of India, were counted as Scheduled Tribes. Recognition comes through Article 342 of the constitution, which lists tribes state by state, so that a community is a Scheduled Tribe in relation to a named state and may not be one in the next. Protection comes through Article 244 and the Fifth Schedule, which attach special administration to land: Scheduled Areas in ten states, Jharkhand among them, where the Governor holds special legislative powers and a Tribes Advisory Council advises on tribal welfare.</p>
     <p>One instrument indexes people, the other indexes ground. A family can carry its listing and leave its ground, as the Oraon and Munda migrants settled in the Andaman Islands did, and find that neither instrument follows them. My dissertation reads Akhra&rsquo;s films against exactly these two instruments.</p>
+  </div>
+</section>
 
+<section class="sp-read" id="paper-trail" data-ch="read-trail">
+  <div class="sp-read-inner">
     <h3>A paper trail on the plateau</h3>
     <p>On the Chotanagpur plateau the map arrived with revenue. The Permanent Settlement of 1793 tied land to tax through intermediary landlords. Biju Toppo of Akhra put the consequence plainly when we spoke in October 2026: before the Settlement a village had no use for a map, because land was the village&rsquo;s and the question of whose it was did not arise in a form a document could answer; afterwards, the record became necessary at the very moment it became dangerous (Toppo 2026). In 1832 colonial officials marked the Damin-i-koh in the Rajmahal hills with masonry pillars, and the debt and dispossession that followed fed the Santal Hul of 1855 (Andersen 2022). Later law recorded, and so protected, some customary tenures: the Chota Nagpur Tenancy Act of 1908 defines the Mundari <em>khuntkatti</em> right of those who first cleared the forest.</p>
     <p>The survey sheets those laws rest on are still in use. When a land dispute arises today, the old settlement map and the revisional map are read side by side by an <em>amin</em>, a surveyor, and the village often asks first for the elder whose boundaries the neighbours recognize. Counter-cartography at its most ordinary runs inside the state&rsquo;s own idiom; what the village supplies is the person it trusts to read it.</p>
+  </div>
+</section>
 
+<section class="sp-step" id="risings" data-ch="risings" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">1855&ndash;1900</span> Before the camera</p>
+    <h2>The Ground Was Claimed Before It Was Filmed</h2>
+    <p>Two risings frame the plateau&rsquo;s memory. In 1855&ndash;56 the Santal Hul rose against moneylenders, landlords, and the Company state in the Santal Parganas, to the northeast. In 1899&ndash;1900 Birsa Munda&rsquo;s Ulgulan rose around Khunti against outsiders and the colonial land settlement.</p>
+    <p>The Ulgulan&rsquo;s legacy, the <em>khuntkatti</em> protections written into the Chotanagpur Tenancy Act of 1908, still governs land here. The films that follow keep returning to these two grounds.</p>
+  </div>
+</section>
+<section class="sp-read" id="law-stone" data-ch="read-stone">
+  <div class="sp-read-inner">
     <h3>Counter-mapping as law, and as stone</h3>
     <p>Jharkhand was carved from Bihar on 15 November 2000, after a movement that ran for most of the century. Two laws gave counter-mapping a legal form. The Panchayats (Extension to Scheduled Areas) Act of 1996 gave the gram sabha, the village assembly, powers over its commons and a say before its land is acquired. The Forest Rights Act of 2006 made a version of Peluso&rsquo;s practice into procedure: to claim community forest resource rights, gram sabhas map their customary boundaries with elders and neighbouring villages, often with GPS (Zumbish and Jha 2022).</p>
     <p>The state kept datafying. In 2016 Jharkhand&rsquo;s Land Bank listed about 2.1 million acres of &ldquo;government&rdquo; land for investors, nearly half of it forest, taking in village commons, <em>sarna</em> groves, and <em>khuntkatti</em> land (Hassan 2024; Sushmita 2022). Villages answered in stone. From 2017, in Khunti, they raised <em>pathalgadi</em> slabs at their entrances, drawing on the custom of memorial stones and inscribing them with Fifth Schedule provisions and claims of gram sabha self-rule. More than ten thousand people were named in sedition cases; in December 2019 a new state government decided to withdraw them (Sharma 2019; Scroll Staff 2019). A slab at a village gate is a map in Kitchin and Dodge&rsquo;s sense: made in use, for a task, and read differently by the village and the police.</p>
@@ -150,213 +182,295 @@
   </div>
 </section>
 
-<!-- ==================== CHAPTER 3 ==================== -->
-<section class="sm-chapter" id="media">
-  <div class="sm-chapter-head">
-    <p class="sm-eyebrow">Chapter 3 &middot; Media, mapping, and counter-storytelling</p>
-    <h2>Why Counter-Map Adivasi Media?</h2>
-    <p class="sm-lede">The camera and the survey grew up together. Both were instruments for looking at Adivasi people and land from outside. Indigenous media turned one of them around. A counter-map of that media puts both reversals in the same frame.</p>
+<section class="sp-part" id="counted" data-ch="p-counted" data-title="The Counted">
+  <div class="sp-part-inner">
+    <h2>The Counted</h2>
+    <p>Jharkhand as the state counts it: a list of Scheduled Tribes and a map of protected land, from the state&rsquo;s own figures, on paper.</p>
   </div>
+</section>
 
-  <div class="sm-prose">
+<section class="sp-step" id="list" data-ch="list" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">Article 342</p>
+    <h2>The List</h2>
+    <p>Each district shaded by the share of its people the 2011 Census counted as Scheduled Tribes, from Khunti at 73 per cent to Kodarma at about 1. This is Article 342 drawn as a map: recognition by name, counted by district.</p>
+  </div>
+</section>
+
+<section class="sp-step" id="schedule" data-ch="schedule" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">Article 244 &middot; the Fifth Schedule</p>
+    <h2>The Protected Map</h2>
+    <p>Now the Fifth Schedule. Darker districts are wholly Scheduled Areas; lighter ones are scheduled in part. Every district where Scheduled Tribes are more than about a quarter of the people is wholly scheduled. Here the list and the map agree.</p>
+  </div>
+</section>
+
+<section class="sp-step" id="state-camera" data-ch="counted" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">1950&ndash;</span> The state&rsquo;s camera</p>
+    <h2>The State Films What It Counts</h2>
+    <p>In Ranchi, the state&rsquo;s Tribal Research Institute has commissioned documentaries for decades: an undated VCD series, Aloka Bharti&rsquo;s films of 2017, Indigenous People Media&rsquo;s of 2021, a 2024 series, and Footprints India&rsquo;s <em>Chero</em>. Twenty-six of its thirty-two films take a single tribe as their subject: Birhor, Korwa, Sabar, Parhiya.</p>
+    <p>A tribe has no coordinates, so none of these films can stand on this map; they wait on the shelf below. The state films what it counts.</p>
+    <div class="sp-shelf" data-shelf="state"></div>
+  </div>
+</section>
+
+<section class="sp-part" id="extracted" data-ch="p-extracted" data-title="The Extracted">
+  <div class="sp-part-inner">
+    <h2>The Extracted</h2>
+    <p>Jharkhand as resource, seen the way capital and the satellite see it: from above, by what lies under the ground and who is taking it out. The first Adivasi videos went straight to these sites.</p>
+  </div>
+</section>
+
+<section class="sp-step" id="beneath" data-ch="beneath" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">Indian Bureau of Mines, 2022</p>
+    <h2>What Lies Beneath</h2>
+    <p>Grey marks the districts where the Indian Bureau of Mines reports mining: most of the state. Labels name what is taken: C for coal, Fe for iron, Al for bauxite, U for uranium, Cu for copper, Mi for mica. The coal belt runs from Dhanbad west to Latehar; the ores sit in the two Singhbhums and on the bauxite plateau.</p>
+  </div>
+</section>
+
+<section class="sp-step" id="companies" data-ch="corps" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">Capital&rsquo;s map</p>
+    <h2>Who Works the Ground</h2>
+    <p>Squares mark the major companies, at the district where they operate: Tata Steel in Jamshedpur and Noamundi, the Steel Authority of India at Bokaro and in the iron mines of West Singhbhum, Hindalco on the bauxite plateau, the Uranium Corporation at Jaduguda, Coal India&rsquo;s subsidiaries across the coal belt, and Adani&rsquo;s power plant at Godda. Click a square for the list.</p>
+  </div>
+</section>
+
+<section class="sp-step" id="koelkaro" data-ch="koelkaro" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">1995</span> Khunti and Ranchi &middot; Kritika</p>
+    <h2>The Video Turn: Another Revolt</h2>
+    <p>Cheap video changed who could hold a camera. In 1995 Shriprakash of Kritika, a Ranchi collective, filmed <em>Addo Miyad Ulgulan</em>, &ldquo;Another Revolt,&rdquo; on Adivasi refusal of the Koel Karo hydroelectric project.</p>
+    <p>The film names its ground: the two rivers and the land the dams would drown. After three decades of refusal, police fired on protesters in February 2001; the uploaded version adds four minutes of that footage.</p>
+    <div class="sp-films" data-films="WOS-116"></div>
+  </div>
+</section>
+<section class="sp-step" id="bauxite" data-ch="bauxite" data-align="right">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">1996</span> Gumla and Lohardaga &middot; AKHRA</p>
+    <h2>An Ant Against an Elephant</h2>
+    <p>AKHRA, a Ranchi collective of mostly Adivasi filmmakers led by Meghnath and Biju Toppo, made <em>Jaha Chhiti Ladi Hathi Se</em> in 1996: forest villages on the plateau against bauxite leases, an ant fighting an elephant.</p>
+    <p>From above, the flat-topped hills called <em>pats</em> carry the pale scars of open-cast pits. The camera comes this close only to what capital has built. It never comes this close to a village.</p>
+    <div class="sp-films" data-films="WOS-020"></div>
+  </div>
+</section>
+<section class="sp-step" id="kutku" data-ch="kutku" data-align="right">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">1996</span> Palamu &middot; AKHRA</p>
+    <h2>Yet Another Accident</h2>
+    <p>The same year, Biju Toppo and Sunil Minj filmed <em>Ek Hadsa Aur Bhi</em>, &ldquo;Yet Another Accident,&rdquo; after a closed sluice gate on the Kutku-Mandal dam on the North Koel flooded some thirty-two villages.</p>
+    <p>Water, forest, land: in its first years, Adivasi video in Jharkhand followed each of the three to the place where it was being taken.</p>
+    <div class="sp-films" data-films="WOS-021"></div>
+  </div>
+</section>
+<section class="sp-step" id="jadugoda" data-ch="jadugoda" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">1999</span> East Singhbhum &middot; Kritika</p>
+    <h2>Buddha Weeps in Jadugoda</h2>
+    <p>Shriprakash&rsquo;s <em>Buddha Weeps in Jadugoda</em> traced radiation harm to Adivasi health and land from the Uranium Corporation of India&rsquo;s mines and tailings ponds. It won the Grand Prize at the Earth Vision Tokyo Global Environmental Film Festival.</p>
+    <p>The tailings ponds are plain from orbit. The people who live at their edge are invisible from here, and the film went to them.</p>
+    <div class="sp-films" data-films="WOS-117"></div>
+  </div>
+</section>
+<section class="sp-step" id="iron" data-ch="iron" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2007</span> The iron belt &middot; AKHRA</p>
+    <h2>Iron Is Hot</h2>
+    <p><em>Loha Garam Hai</em> followed people living beside the sponge-iron factories of Saraikela-Kharsawan and West Singhbhum, and what the dust and heat do to air, health, and fields.</p>
+    <p>To the southwest lie the iron ore mines of the Saranda forest, worked by Tata Steel at Noamundi and by the Steel Authority of India at Kiriburu, Meghahatuburu, and Gua.</p>
+    <div class="sp-films" data-films="WOS-108"></div>
+  </div>
+</section>
+<section class="sp-step" id="second" data-ch="second" data-align="right">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2021&ndash;2023</span> The coal belt</p>
+    <h2>The Camera Changes Hands</h2>
+    <p>AKHRA also produces other people&rsquo;s films. Rupesh Kr Sahu wrote, edited, and directed <em>Rat Trap</em> (2022), on rat-hole coal miners who cannot openly claim the bodies of those a collapsed mine takes.</p>
+    <p><em>We Do Not Need Dust of Development</em> (2021) asks how development might reach &ldquo;the last person of the village&rdquo; after the minerals are taken. Neither film names a district; the Jharia coalfield is shown for context only.</p>
+    <p>The Jharia coalfield in Dhanbad, among the oldest coal mining districts in India and the largest coalfield in the state by proved reserves. The grey scars are open-cast pits. The satellite sees every pit and every road. It does not see who lives at their edge.</p>
+    <div class="sp-films" data-films="WOS-106 WOS-025"></div>
+  </div>
+</section>
+<section class="sp-part" id="witnessed" data-ch="p-witnessed" data-title="The Witnessed">
+  <div class="sp-part-inner">
+    <h2>The Witnessed</h2>
+    <p>Thirty years of documentary made in and about Adivasi Jharkhand, by collectives, development organisations, the state, broadcasters, and independent filmmakers, and the places the films were shown. Paper again, and never finer than a district.</p>
+  </div>
+</section>
+
+<section class="sp-read" id="why-media" data-ch="read-outside">
+  <div class="sp-read-inner">
+    <p class="sp-read-kicker">Why counter-map Adivasi media?</p>
+    <p class="sp-read-lede">The camera and the survey grew up together. Both were instruments for looking at Adivasi people and land from outside. Indigenous media turned one of them around. A counter-map of that media puts both reversals in the same frame.</p>
     <h3>Two instruments of the outside view</h3>
     <p>Robert Flaherty&rsquo;s <em>Nanook of the North</em> (1922) fixed the Indigenous subject in front of the lens and the metropolitan audience behind it, and visual anthropology took that arrangement as its founding grammar. The survey did the same to land: it fixed the plateau on a sheet that someone else would read. Faye Ginsburg&rsquo;s early work asked whether the camera, taken up by Indigenous makers, would erode their cultures or sustain them, and answered that such work had to be judged by how it was embedded in community relations: who made it, with whose permission, and for whom (Ginsburg 1991; 1994). Michelle Raheja calls the result visual sovereignty, Indigenous makers taking up the conventions that once described them and revising them from inside (Raheja 2007).</p>
-
     <h3>A film is a map that moves</h3>
     <p>Film theory has long treated cinema as cartographic. Tom Conley reads films as maps that locate and orient their viewers (Conley 2007); Giuliana Bruno writes of film as a haptic geography, a way of moving through space rather than looking down on it (Bruno 2002). Akhra&rsquo;s films are spatial in a more literal sense. <em>Gadi Lohardaga Mail</em> rides the narrow-gauge line from Ranchi to Lohardaga; <em>Loha Garam Hai</em> walks the sponge-iron belt; <em>Kora Rajee</em> and <em>Tapu Rajee</em> follow migrants to the tea gardens and the Andamans. In my dissertation I read these as spatial acts: a film can hold a population in view for an hour without resolving what to call it, which the list and the map cannot do.</p>
+  </div>
+</section>
 
+<section class="sp-read" id="who-paid" data-ch="read-paid">
+  <div class="sp-read-inner">
     <h3>Counter-storytelling</h3>
     <p>Richard Delgado argued that groups pushed to the margins tell stories to unsettle the account the majority tells about them, and that those stories are a form of argument, not a substitute for one (Delgado 1989). Daniel Solórzano and Tara Yosso made counter-storytelling a research method: telling the stories of people whose experiences are seldom told, in order to expose and challenge the stories that pass as common sense (Solórzano and Yosso 2002). Indigenous scholars place storytelling at the centre of their own research practice (Smith 1999; Archibald 2008). In Jharkhand the counter-story is told in Kurukh, Mundari, Nagpuri, and Santali, sung on a passenger train, and projected on a sheet in a village at night. Mapping it is a way of asking where those stories were told, about what ground, and for whom.</p>
-
     <h3>Who paid for the camera</h3>
-    <p>Documentary in India was born funded. The state&rsquo;s Films Division, public broadcasters, development organisations such as PRADAN, the Tribal Research Institute in Ranchi, and corporate foundations such as Tata Steel&rsquo;s have all paid for Adivasi films, commissioned them, or screened them. My dissertation calls the position these funders offer the beneficiary slot: a place from which Adivasi makers are invited to speak, on terms set elsewhere. The films do not simply obey those terms. Akhra won a Films Division grant for <em>Naachi Se Baanchi</em> and made a film of Adivasi autonomy the state never intended to underwrite. So the third map below shows not only where the camera went, but who made the films, who paid, and where the films are now seen.</p>
-
-    <h3>Why not map the villages?</h3>
-    <p>Because the impulse to plot Indigenous knowledge onto a digital map can itself expose communities to the surveillance a counter-map is meant to resist. The unit of the maps that follow is the film, not the village; the screening, not the grove. And because Donna Haraway&rsquo;s name for the view from above, the &ldquo;god trick&rdquo; of seeing everything from nowhere (Haraway 1988), is exactly what a satellite basemap offers, the second map hands you that trick on purpose, so that you can feel what the counter-map declines.</p>
+    <p>Documentary in India was born funded. The state&rsquo;s Films Division, public broadcasters, development organisations such as PRADAN, the Tribal Research Institute in Ranchi, and corporate foundations such as Tata Steel&rsquo;s have all paid for Adivasi films, commissioned them, or screened them. My dissertation calls the position these funders offer the beneficiary slot: a place from which Adivasi makers are invited to speak, on terms set elsewhere. The films do not simply obey those terms. Akhra won a Films Division grant for <em>Naachi Se Baanchi</em> and made a film of Adivasi autonomy the state never intended to underwrite. So the map that follows shows not only where the camera went, but who made the films, who paid, and where the films are now seen.</p>
   </div>
 </section>
 
-<!-- ==================== MAP 1 ==================== -->
-<section class="sm-mapchapter" id="counted">
-  <div class="sm-chapter-head">
-    <p class="sm-eyebrow">Map 1 &middot; The state&rsquo;s category</p>
-    <h2>The Counted</h2>
-    <p class="sm-lede">Jharkhand as the state counts it: a list of Scheduled Tribes and a map of protected land. Paper only, and the state&rsquo;s own figures.</p>
-  </div>
-  <div class="sm-sidecar" data-story="counted">
-    <div class="sm-media sm-media-paper">
-      <div class="sm-map" id="map-counted" role="region" aria-label="Map of Jharkhand's districts by Scheduled Tribe share and Fifth Schedule status"></div>
-      <div class="sm-mapbar">
-        <button type="button" class="sm-btn sm-keybtn" data-key aria-pressed="false">Key</button>
-        <button type="button" class="sm-btn" data-full>Expand map</button>
-      </div>
-      <div class="sm-legend" data-legend="counted"></div>
-      <div class="sm-info" hidden></div>
-    </div>
-    <div class="sm-steps">
-      <article class="sm-step" data-step="list"><div class="sm-card">
-        <p class="sm-step-n">1 of 4</p>
-        <h3>The list</h3>
-        <p>Each district shaded by the share of its people the 2011 Census counted as Scheduled Tribes, from Khunti at 73 per cent to Kodarma at about 1. This is Article 342 drawn as a map: recognition by name, counted by district.</p>
-      </div></article>
-      <article class="sm-step" data-step="schedule"><div class="sm-card">
-        <p class="sm-step-n">2 of 4</p>
-        <h3>The protected map</h3>
-        <p>Now the Fifth Schedule. Solid outlines mark districts that are wholly Scheduled Areas; dashed outlines, those scheduled in part. Every district where Scheduled Tribes are more than about a quarter of the people is wholly scheduled. Here the list and the map agree.</p>
-      </div></article>
-      <article class="sm-step" data-step="tri"><div class="sm-card">
-        <p class="sm-step-n">3 of 4</p>
-        <h3>How the state films a tribe</h3>
-        <p>The Tribal Research Institute in Ranchi has commissioned documentaries for decades: an undated VCD series, Aloka Bharti&rsquo;s films of 2017, Indigenous People Media&rsquo;s of 2021, a 2024 series, and Footprints India&rsquo;s <em>Chero</em>. Almost every one takes a single tribe as its subject: Birhor, Korwa, Sabar, Parhiya.</p>
-        <p>None can be placed on this map, because each addresses a category of people rather than a piece of ground. The state films what it counts.</p>
-        <ul class="sm-shelf" data-shelf="tri"></ul>
-      </div></article>
-      <article class="sm-step" data-step="explore"><div class="sm-card sm-card-explore">
-        <p class="sm-step-n">4 of 4 &middot; Your turn</p>
-        <h3>Read the category</h3>
-        <p>Switch the base between Scheduled Tribe share and forest cover, and click any district for its figures.</p>
-        <div class="sm-toggles" data-toggles="counted">
-          <span class="sm-verb">Base</span>
-          <button type="button" class="sm-btn" data-base="st" aria-pressed="true">ST share</button>
-          <button type="button" class="sm-btn" data-base="forest" aria-pressed="false">Forest cover</button>
-          <span class="sm-verb">Layer</span>
-          <button type="button" class="sm-btn" data-layer="schedule" aria-pressed="true">Fifth Schedule</button>
-        </div>
-      </div></article>
-    </div>
+<section class="sp-step" id="all-films" data-ch="all" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">The collection</p>
+    <h2>Every Film, Together</h2>
+    <p><span data-stat="total">159</span> films, from AKHRA and Kritika, PRADAN and SAMVAD, the Tribal Research Institute, public broadcasting, Tata Steel Foundation&rsquo;s screenings, and independent filmmakers. Each point is coloured by who made it. Only <span data-stat="placed">twenty-five</span> name a district in their own record, and only those are drawn. The squares are two of the institutions that made, paid for, or showed them.</p>
+    <p>From here the films come in the order they were made, beginning with the new state.</p>
   </div>
 </section>
 
-<!-- ==================== MAP 2 ==================== -->
-<section class="sm-mapchapter" id="extracted">
-  <div class="sm-chapter-head">
-    <p class="sm-eyebrow">Map 2 &middot; Capital&rsquo;s map</p>
-    <h2>The Extracted</h2>
-    <p class="sm-lede">Jharkhand as resource, seen the way capital and the satellite see it: from above, by what lies under the ground and who is taking it out. At the end you can zoom anywhere.</p>
-  </div>
-  <div class="sm-sidecar" data-story="extracted">
-    <div class="sm-media">
-      <div class="sm-map" id="map-extracted" role="region" aria-label="Satellite map of Jharkhand with minerals and corporations by district"></div>
-      <div class="sm-mapbar">
-        <button type="button" class="sm-btn sm-keybtn" data-key aria-pressed="false">Key</button>
-        <button type="button" class="sm-btn" data-full>Expand map</button>
-      </div>
-      <div class="sm-legend" data-legend="extracted"></div>
-      <div class="sm-info" hidden></div>
-    </div>
-    <div class="sm-steps">
-      <article class="sm-step" data-step="india"><div class="sm-card">
-        <p class="sm-step-n">1 of 6</p>
-        <h3>A country with no lines</h3>
-        <p>India as the Sentinel-2 satellites saw it in 2024, stitched into a cloudless mosaic. There are no borders, no state lines, no names. Every boundary on a map of India was drawn onto an image like this by someone, for some purpose.</p>
-      </div></article>
-      <article class="sm-step" data-step="jharkhand"><div class="sm-card">
-        <p class="sm-step-n">2 of 6</p>
-        <h3>Jharkhand, drawn in</h3>
-        <p>One set of lines: the twenty-four districts of Jharkhand, carved from Bihar in November 2000. Its plateau holds a large share of India&rsquo;s coal, iron ore, and bauxite.</p>
-      </div></article>
-      <article class="sm-step" data-step="minerals"><div class="sm-card">
-        <p class="sm-step-n">3 of 6</p>
-        <h3>What lies beneath</h3>
-        <p>The Indian Bureau of Mines reports mining in most of the state. Labels mark what is taken in each district: C for coal, Fe for iron, Al for bauxite, U for uranium, Cu for copper, Mi for mica. The coal belt runs from Dhanbad west to Latehar; the ores sit in the two Singhbhums and on the bauxite plateau.</p>
-      </div></article>
-      <article class="sm-step" data-step="corporations"><div class="sm-card">
-        <p class="sm-step-n">4 of 6</p>
-        <h3>Who works the ground</h3>
-        <p>Squares mark the major companies, at the district where they operate: Tata Steel in Jamshedpur and Noamundi, the Steel Authority of India at Bokaro and in the iron mines of West Singhbhum, Hindalco on the bauxite plateau, the Uranium Corporation at Jaduguda, Coal India&rsquo;s subsidiaries across the coal belt, and Adani&rsquo;s power plant at Godda. Click a square for the list.</p>
-      </div></article>
-      <article class="sm-step" data-step="jharia"><div class="sm-card">
-        <p class="sm-step-n">5 of 6</p>
-        <h3>Jharia, closer</h3>
-        <p>The Jharia coalfield in Dhanbad, among the oldest coal mining districts in India and the largest coalfield in the state by proved reserves. The grey scars are open-cast pits. The satellite sees every pit and every road. It does not see who lives at their edge.</p>
-      </div></article>
-      <article class="sm-step" data-step="explore"><div class="sm-card sm-card-explore">
-        <p class="sm-step-n">6 of 6 &middot; Your turn</p>
-        <h3>Zoom anywhere</h3>
-        <p>Drag, zoom in on any village, or switch to the high-resolution layer. You can zoom until you can count rooftops. That is the power the third map refuses: it stops at the district, because a counter-map has to decide what not to show.</p>
-        <p class="sm-small">Imagery: Sentinel-2 cloudless 2024 by EOX IT Services GmbH (modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0; high-resolution layer &copy; Esri and its data partners. Minerals: Indian Bureau of Mines, <em>Indian Minerals Yearbook 2022</em>. Companies: public company information, by district of operation. This map loads tiles from those servers, which can see your browser&rsquo;s address; the other two maps call no tile server.</p>
-      </div></article>
-    </div>
+<section class="sp-step" id="statehood" data-ch="statehood" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2000&ndash;2003</span> A new state</p>
+    <h2>A New State, the Same Ground</h2>
+    <p>Jharkhand became a state in November 2000, the end of a movement Adivasi intellectuals had carried since the 1930s. Three months later, police fired on the Koel Karo protesters.</p>
+    <p>In 2003 Meghnath and Biju Toppo&rsquo;s <em>Development Flows from the Barrel of the Gun</em> followed resistance from Koel Karo to Kashipur in Odisha and Nagarnar in Chhattisgarh. The ground the film claims no longer fits inside one state.</p>
+    <div class="sp-films" data-films="WOS-022"></div>
   </div>
 </section>
-
-<!-- ==================== MAP 3 ==================== -->
-<section class="sm-mapchapter" id="witnessed">
-  <div class="sm-chapter-head">
-    <p class="sm-eyebrow">Map 3 &middot; The counter-map</p>
-    <h2>The Witnessed</h2>
-    <p class="sm-lede">Every documentary in this collection, made in and about Adivasi Jharkhand, on one map: collectives, development organisations, the state, broadcasters, and independent filmmakers together, with the places the films were shown. Paper again, and never finer than a district.</p>
+<section class="sp-step" id="migration" data-ch="migration" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2005&ndash;2009</span> Leaving to live</p>
+    <h2>Those Who Left, and a Refusal to Leave</h2>
+    <p>Biju Toppo&rsquo;s <em>Kora Rajee</em> (2005) followed migrants from Jharkhand to the tea gardens of North Bengal and Assam.</p>
+    <p><em>Gaon Chhodab Nahi</em> (2009), a song-film by K. P. Sasi with lyrics by Meghnath, answered with a refusal: &ldquo;we will not leave our village.&rdquo; It travelled hand to hand on VCD long before it went online.</p>
+    <div class="sp-films" data-films="WOS-107 X-GCN"></div>
   </div>
-  <div class="sm-sidecar" data-story="witnessed">
-    <div class="sm-media sm-media-paper">
-      <div class="sm-map" id="map-witnessed" role="region" aria-label="Map of documentary films, makers, screenings, mining, and movements in Jharkhand"></div>
-      <div class="sm-mapbar">
-        <button type="button" class="sm-btn sm-keybtn" data-key aria-pressed="false">Key</button>
-        <button type="button" class="sm-btn" data-full>Expand map</button>
+</section>
+<section class="sp-step" id="train" data-ch="train" data-align="right">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2005</span> Lohardaga to Ranchi &middot; AKHRA</p>
+    <h2>Songs on the Lohardaga Mail</h2>
+    <p>Some films of these years carry a culture rather than a loss. <em>Gadi Lohardaga Mail</em> sets Nagpuri folk songs on the narrow-gauge passenger train between Lohardaga and Ranchi, sketching the social life of the district it ran through.</p>
+    <p>A film about a culture can still have a route. The line here is schematic: it joins the two towns the train joined.</p>
+    <div class="sp-films" data-films="WOS-109"></div>
+  </div>
+</section>
+<section class="sp-step" id="development" data-ch="development" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2006&ndash;2021</span> The development camera</p>
+    <h2>A Camera for Practice</h2>
+    <p>Development organisations made more of these films than anyone. PRADAN&rsquo;s videos teach paddy, lac, tasar, self-help groups, and the employment guarantee. AKHRA itself made <em>Ek Ropa Dhaan</em>, on rice intensification, for PRADAN in 2009.</p>
+    <p>Twenty-five of the thirty development films address a practice. A method of planting travels anywhere, so almost none of these films names a district, and the map falls quiet.</p>
+    <p>Set side by side, the collection splits by what each film addresses. The Tribal Research Institute&rsquo;s films address a tribe; PRADAN&rsquo;s and SAMVAD&rsquo;s, a practice; AKHRA&rsquo;s and Kritika&rsquo;s, a place and an event. Only the last can stand on a map of ground.</p>
+    <div class="sp-films" data-films="WOS-074 WOS-069"></div>
+    <div class="sp-shelf" data-shelf="development"></div>
+  </div>
+</section>
+<section class="sp-step" id="psbt" data-ch="psbt" data-align="right">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2008&ndash;2012</span> Public broadcasting &middot; Kritika</p>
+    <h2>Voices, Stones, and the Hul Remembered</h2>
+    <p>With the Public Service Broadcasting Trust and Doordarshan, Shriprakash made three films. <em>Buru Gaara</em> (2008) follows the journalist Dayamani Barla and the poet Nirmala Putul; it won Best Film on Social Issues at the 56th National Film Awards.</p>
+    <p><em>Eer&hellip; Stories in Stone</em> (2011) reads tribal history in stone monuments that mainstream accounts erased. <em>Hul Sengal Aguwa</em> (2012) returns to the Santal Parganas and the memory of the Hul, where this story began.</p>
+    <div class="sp-films" data-films="WOS-119 WOS-121 WOS-122"></div>
+  </div>
+</section>
+<section class="sp-step" id="beyond" data-ch="beyond" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2015&ndash;2017</span> Beyond the frame</p>
+    <h2>The Same Ground, Elsewhere</h2>
+    <p><em>Accumulated Injustice</em> (2015), made by AKHRA with Adivasi-Koordination in Germany, went to the dark side of the Rourkela Steel Plant, across the border in Odisha.</p>
+    <p>Shriprakash&rsquo;s <em>Nabikei</em> (2017), &ldquo;Footprint,&rdquo; set Jadugoda beside the Din&eacute;, Laguna, and Acoma nations of the American Southwest, with some five thousand abandoned uranium mines. A film can draw a line no state map would.</p>
+    <div class="sp-films" data-films="WOS-023 WOS-123"></div>
+  </div>
+</section>
+<section class="sp-step" id="honour" data-ch="honour" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2017&ndash;2019</span> Ranchi and Khunti</p>
+    <h2>Those Who Dance, Survive</h2>
+    <p>In 2017 <em>Naachi Se Baanchi</em>, AKHRA&rsquo;s film on Ram Dayal Munda, the Adivasi intellectual of the Jharkhand movement, was produced by Films Division. It won the Rajat Kamal at the 65th National Film Awards.</p>
+    <p>In the same years, villages across Khunti raised <em>pathalgadi</em>: inscribed stone slabs asserting Fifth Schedule provisions and gram sabha self-rule. More than ten thousand people were named in sedition cases.</p>
+    <div class="sp-films" data-films="WOS-024"></div>
+  </div>
+</section>
+<section class="sp-step" id="screens" data-ch="screens" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2014&ndash;2023</span> Jamshedpur &middot; the corporation screens</p>
+    <h2>Who Pays for the Screen</h2>
+    <p>Tata Steel Foundation began Samvaad, an annual tribal conclave, in 2014, and its Samuday Ke Saath film programme in 2015. It co-produced AKHRA&rsquo;s animated <em>Srishtikatha</em> and screened Adivasi films across its footprint.</p>
+    <p>Of the thirty-six screening events recorded in Jharkhand, twenty-seven were in East Singhbhum, around Jamshedpur; eight more were held at Kalinganagar, in Odisha. The screenings follow the company&rsquo;s map.</p>
+    <div class="sp-films" data-films="WOS-112"></div>
+  </div>
+</section>
+<section class="sp-step" id="island" data-ch="island" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2024</span> South Andaman &middot; Biju Toppo</p>
+    <h2>Island Story</h2>
+    <p><em>Tapu Rajee</em> follows Oraon and Munda families settled in the Andaman Islands, outside the protected territory and absent from the list of the place they live. They seek Scheduled Tribe recognition in relation to Jharkhand.</p>
+    <p>The people the map cannot hold are the film&rsquo;s subject. It was screened in Jamshedpur and, in 2026, in Bangalore.</p>
+    <div class="sp-films" data-films="X-TAPU"></div>
+  </div>
+</section>
+<section class="sp-step" id="commission" data-ch="commission" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker"><span class="sp-year">2017&ndash;2025</span> The state commissions</p>
+    <h2>The Institute Commissions Again</h2>
+    <p>The Tribal Research Institute kept commissioning. Beside its tribe-by-tribe series, it commissioned AKHRA&rsquo;s festival films <em>Karam</em> and <em>Sohrai</em>, and Biju Toppo&rsquo;s <em>Tapu Rajee</em>.</p>
+    <p>In 2025 the institute began the Dharti Aaba Tribal Film Festival. The collective that filmed against the state&rsquo;s projects in 1996 now also makes films for the state.</p>
+    <div class="sp-films" data-films="WOS-110"></div>
+  </div>
+</section>
+<section class="sp-step" id="seen" data-ch="seen" data-align="right">
+  <div class="sp-card">
+    <p class="sp-kicker">Where the films are seen</p>
+    <h2>Screening for Its Own People First</h2>
+    <p>A screening draws a map of its own. Biju Toppo says AKHRA screens first for its own people, to connect them and make them aware, and that screenings for others are a different matter (Toppo 2026).</p>
+    <figure class="sp-photo">
+      <img src="assets/img/khunti-screening.jpg" alt="An outdoor night screening: a lit screen at the far end of an open field, with an audience standing and sitting in the dark." loading="lazy">
+      <figcaption>A village screening in Khunti district, 2024. Venues are named by district only. Shown with AKHRA&rsquo;s permission.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="sp-step" id="overlap" data-ch="overlap" data-align="left">
+  <div class="sp-card">
+    <p class="sp-kicker">Thirty years, read together</p>
+    <h2>Where It All Overlaps</h2>
+    <p>Of the <span data-stat="pe-total">fourteen</span> films that address a place or an event and name a district in Jharkhand, <span data-stat="pe-mined">twelve</span> stand in districts with reported mining. Of the <span data-stat="cp-total">seven</span> about a culture or a person, <span data-stat="cp-mined">one</span> does.</p>
+    <p>Now lay the three readings together: the Fifth Schedule from the counted map, mining from the extracted one, and the movements and films of the witnessed. Outlined are the districts where a Scheduled Area, reported mining, and a movement or a film coincide: <span data-stat="overlap-list">eight of them</span>. Protection, extraction, and refusal occupy the same ground, and the documentary record has known it for thirty years.</p>
+  </div>
+</section>
+<section class="sp-step sp-step-explore" id="explore" data-ch="explore" data-align="left">
+  <div class="sp-card sp-card-explore">
+    <p class="sp-kicker">Your turn</p>
+    <h2>Explore the Record</h2>
+    <p class="sp-small">Drag the map; zoom with the + and &minus; buttons, or hold Ctrl (&#8984; on a Mac) and scroll. On a phone, use two fingers. Click any film.</p>
+    <div class="sp-ctl">
+      <label for="sp-year">Films made up to <b data-year-out>2025</b></label>
+      <input type="range" id="sp-year" min="1995" max="2025" step="1" value="2025">
+    </div>
+    <fieldset class="sp-ctl" data-makers><legend>Who made them</legend></fieldset>
+    <fieldset class="sp-ctl"><legend>Shade the districts by</legend>
+      <div class="sp-seg" data-shade>
+        <button type="button" data-v="none" aria-pressed="true">Nothing</button>
+        <button type="button" data-v="st" aria-pressed="false">Scheduled Tribe share</button>
+        <button type="button" data-v="mined" aria-pressed="false">Mining</button>
+        <button type="button" data-v="overlap" aria-pressed="false">Overlap</button>
       </div>
-      <div class="sm-legend" data-legend="witnessed"></div>
-      <div class="sm-info" hidden></div>
-    </div>
-    <div class="sm-steps">
-      <article class="sm-step" data-step="all"><div class="sm-card">
-        <p class="sm-step-n">1 of 6</p>
-        <h3>Every film, together</h3>
-        <p><span data-sm-count="total">One hundred and sixty</span> films, from AKHRA and Kritika, PRADAN and SAMVAD, the Tribal Research Institute, public broadcasting, Tata Steel Foundation&rsquo;s screenings, and independent filmmakers. Each point is coloured by who made it. Only <span data-sm-count="placed">twenty-six</span> name a district in their own record, and only those are drawn. The squares are the institutions that made, paid for, or showed them.</p>
-      </div></article>
-      <article class="sm-step" data-step="place"><div class="sm-card">
-        <p class="sm-step-n">2 of 6</p>
-        <h3>Where the camera stands</h3>
-        <p>Now only the films that address a place or an event: Koel Karo, Jadugoda, the sponge-iron belt, the bauxite plateau, the village assemblies of Gram Sabha ki Kahani. Grey shading marks districts with reported mining.</p>
-        <p class="sm-overlap-list" data-stat="place"></p>
-        <p>The films of struggle stand where the ground is being taken.</p>
-      </div></article>
-      <article class="sm-step" data-step="ways"><div class="sm-card">
-        <p class="sm-step-n">3 of 6</p>
-        <h3>Three ways of seeing</h3>
-        <p>Set side by side, the collection splits by what each film addresses. The Tribal Research Institute&rsquo;s films address a tribe. PRADAN&rsquo;s and SAMVAD&rsquo;s address a practice: paddy, lac, tasar, self-help groups, the employment guarantee. AKHRA&rsquo;s and Kritika&rsquo;s address a place and an event. Only the last can stand on a map of ground.</p>
-        <ul class="sm-shelf" data-shelf="units"></ul>
-      </div></article>
-      <article class="sm-step" data-step="screenings"><div class="sm-card">
-        <p class="sm-step-n">4 of 6</p>
-        <h3>Where the films are shown</h3>
-        <p>Circles mark screenings by district: Tata Steel Foundation&rsquo;s Samvaad conclave since 2014 and its Samuday Ke Saath programme in 2022&ndash;23. Most were held in East Singhbhum, around Jamshedpur, and in West Singhbhum, around the Noamundi mines; the rest, beyond the frame, at Kalinganagar in Odisha. The screenings follow the company&rsquo;s own footprint.</p>
-        <p class="sm-small" data-stat="screenings"></p>
-      </div></article>
-      <article class="sm-step" data-step="overlap"><div class="sm-card">
-        <p class="sm-step-n">5 of 6</p>
-        <h3>Where it all overlaps</h3>
-        <p>Lay the three maps together: the Fifth Schedule from the first, mining and companies from the second, and the movements and films of the third. Highlighted are the districts where a Scheduled Area, reported mining, and a movement or a film coincide.</p>
-        <p class="sm-overlap-list" data-overlap-list></p>
-        <p>Built only from figures the state publishes and films already made, the counter-map&rsquo;s claim is that protection, extraction, and refusal occupy the same ground, and the documentary record has known it for thirty years.</p>
-      </div></article>
-      <article class="sm-step" data-step="explore"><div class="sm-card sm-card-explore">
-        <p class="sm-step-n">6 of 6 &middot; Your turn</p>
-        <h3>Build your own reading</h3>
-        <p>Switch any layer on or off, filter the films by maker or by what they address, and click a district, a film, a square, or a circle for what this map knows about it.</p>
-        <div class="sm-toggles" data-toggles="witnessed">
-          <span class="sm-verb">Base</span>
-          <button type="button" class="sm-btn" data-base="st" aria-pressed="false">ST share</button>
-          <button type="button" class="sm-btn" data-base="forest" aria-pressed="false">Forest cover</button>
-          <button type="button" class="sm-btn" data-base="none" aria-pressed="true">None</button>
-          <span class="sm-verb">Layers</span>
-          <button type="button" class="sm-btn" data-layer="schedule" aria-pressed="false">Fifth Schedule</button>
-          <button type="button" class="sm-btn" data-layer="mining" aria-pressed="false">Mining</button>
-          <button type="button" class="sm-btn" data-layer="companies" aria-pressed="false">Companies</button>
-          <button type="button" class="sm-btn" data-layer="movements" aria-pressed="false">Movements</button>
-          <button type="button" class="sm-btn" data-layer="films" aria-pressed="true">Films</button>
-          <button type="button" class="sm-btn" data-layer="institutions" aria-pressed="true">Institutions</button>
-          <button type="button" class="sm-btn" data-layer="screenings" aria-pressed="false">Screenings</button>
-          <button type="button" class="sm-btn" data-layer="overlap" aria-pressed="false">Overlap</button>
-        </div>
-        <div class="sm-filters" data-filters="witnessed"></div>
-      </div></article>
-    </div>
+    </fieldset>
+    <fieldset class="sp-ctl"><legend>Ground</legend>
+      <div class="sp-seg" data-base>
+        <button type="button" data-v="paper" aria-pressed="true">Paper</button>
+        <button type="button" data-v="sat" aria-pressed="false">Satellite</button>
+      </div>
+    </fieldset>
   </div>
-  <div class="sm-prose">
-    <h3>Where the films are seen</h3>
-    <p>A screening draws a map of its own. Biju Toppo says AKHRA screens first for its own people, to connect them and make them aware, and that screenings for others are a different matter (Toppo 2026). The photographs below come from village screenings, a screening at the Tribal Research Institute in Ranchi, and the editing room at AKHRA, in 2024.</p>
-  </div>
-  <div class="sm-wide">
+</section>
+</main>
+
+<section class="sp-close" id="refusals">
+  <div class="sp-close-inner">
+    <p class="sp-eyebrow">Where the films are seen</p>
     <div class="cm-strip-wrap">
       <div class="cm-strip" aria-label="Screenings and the studio at AKHRA, Ranchi: a moving strip of photographs">
         <div class="cm-strip-track">
@@ -388,28 +502,18 @@
         <button type="button" class="cm-btn cm-btn-small" data-strip-pause aria-pressed="false">Pause</button>
       </p>
     </div>
-  </div>
-  <div class="sm-prose">
-    <div class="sm-films-all" id="sm-films-all"></div>
-  </div>
-</section>
-
-<!-- ==================== REFUSALS ==================== -->
-<section class="sm-chapter" id="refusals">
-  <div class="sm-chapter-head">
-    <p class="sm-eyebrow">Closing</p>
-    <h2>What These Maps Refuse</h2>
-  </div>
-  <div class="sm-prose">
-    <p>No village, grove, burial ground, boundary, or person is located on the first or third map, and none will be without the community&rsquo;s decision. Their floor is the district, and every figure on them is one the state or a public body already publishes, or a place a film&rsquo;s own record names. Where I have placed a film by my own reading, it is drawn hollow and labelled provisional until I can confirm it from the film. The second map is the exception, and it is there to make the rule visible. Screening venues, which the source reports name, are shown only by district.</p>
+    <p class="sp-eyebrow sp-eyebrow-gap">Closing</p>
+    <h2>What This Map Refuses</h2>
+    <p>The impulse to plot Indigenous knowledge onto a digital map can itself expose communities to the surveillance a counter-map is meant to resist. The unit of this map is the film, not the village; the screening, not the grove. Donna Haraway&rsquo;s name for the view from above, the &ldquo;god trick&rdquo; of seeing everything from nowhere (Haraway 1988), is exactly what a satellite basemap offers. This map hands you that trick only where capital has already taken it, at the mines, dams, and plants, so that you can feel what the counter-map declines.</p>
+    <p>No village, grove, burial ground, screening venue, or person is located on this map, and none will be without the community&rsquo;s decision. A film stands at the district its own record names; where it names none, it waits on a shelf rather than being placed by guesswork. Where I placed a film by my own reading, it is drawn hollow and marked provisional.</p>
+    <p>Only <span data-stat="placed">twenty-five</span> of the <span data-stat="total">159</span> films in the collection name a district. The other films are part of this story too, and the ribbon at the foot of the screen counts every dated one, placed or not.</p>
     <p>What comes next is slower work: sound for each region of the film map, chosen and cleared with Akhra, so that the map is heard as well as read, and kept from what Dylan Robinson calls hungry listening (Robinson 2020); and, with the village&rsquo;s consent, the two cadastral sheets of one Jharkhand village read side by side the way an <em>amin</em> reads them. The same commitments govern the collection&rsquo;s <a href="principles.html">First Principles</a>.</p>
-    <p class="sm-small">Data: Census of India 2011, Primary Census Abstract; Forest Survey of India, <em>India State of Forest Report 2023</em>, Vol. II, Table 10.11.3; Ministry of Tribal Affairs (2013), list of Fifth Schedule Areas, citing the Scheduled Areas (State of Jharkhand) Order, 2007; Indian Bureau of Mines, <em>Indian Minerals Yearbook 2022</em>, State Reviews: Jharkhand, with coalfields from the <em>Coal Directory of India 2022&ndash;23</em>, attributed to districts by the author; district boundaries &copy; DataMeet India community, CC BY 2.5 India. Films and institutions: this collection&rsquo;s <a href="catalog.html">catalog</a> records.</p>
-  </div>
-</section>
-
-<section class="sm-chapter sm-sources" id="sources">
-  <div class="sm-prose">
-    <h2>Sources</h2>
+    <h3>Data and imagery</h3>
+    <p class="sp-small">Data: Census of India 2011, Primary Census Abstract; Forest Survey of India, <em>India State of Forest Report 2023</em>, Vol. II, Table 10.11.3; Ministry of Tribal Affairs (2013), list of Fifth Schedule Areas, citing the Scheduled Areas (State of Jharkhand) Order, 2007; Indian Bureau of Mines, <em>Indian Minerals Yearbook 2022</em>, State Reviews: Jharkhand, with coalfields from the <em>Coal Directory of India 2022&ndash;23</em>, attributed to districts by the author; district boundaries &copy; DataMeet India community, CC BY 2.5 India. Films and institutions: this collection&rsquo;s <a href="catalog.html">catalog</a> records.</p>
+    <p class="sp-small">Films and institutions: this collection&rsquo;s <a href="catalog.html">catalog</a> and the DH 260 film dataset (Gaind 2026c), from AKHRA&rsquo;s, Kritika&rsquo;s, PRADAN&rsquo;s, SAMVAD&rsquo;s, and the Tribal Research Institute&rsquo;s records and Tata Steel Foundation&rsquo;s Samvaad and Samuday Ke Saath reports. Census of India 2011, Primary Census Abstract. Ministry of Tribal Affairs, list of Fifth Schedule Areas (Scheduled Areas (State of Jharkhand) Order, 2007). Indian Bureau of Mines, <em>Indian Minerals Yearbook 2022</em>, State Reviews: Jharkhand. Movements: Andersen 2022; Singh 1966; Sharma 2019. Toppo, Biju. 2026. Interview with the author, Ranchi. District boundaries &copy; DataMeet India community, CC BY 2.5 India.</p>
+    <p class="sp-small">Imagery: Sentinel-2 cloudless 2024 by EOX IT Services GmbH (modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0; close views &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community. Terrain: Mapzen terrain tiles on AWS Open Data, from SRTM and other public sources. Labels: OpenFreeMap fonts. Map library: MapLibre GL JS. This page loads tiles from those servers, which can see your browser&rsquo;s address.</p>
+    <p class="sp-small">The story-map form follows the Mapbox storytelling template as used by the Anti-Eviction Mapping Project in <a href="https://antievictionmappingproject.github.io/cnap-story-map/" target="_blank" rel="noopener"><em>Making Nuisance Neighborhoods</em></a>.</p>
+    <h3>Sources</h3>
     <ul class="cm-refs sm-refs">
       <li>Akana, Kalani. 2013. &ldquo;Hawaiian Performance Cartography of Kaua&lsquo;i.&rdquo; <em>Educational Perspectives</em> 45 (1&ndash;2): 17&ndash;27.</li>
       <li>Andersen, Peter B. 2022. <em>The Santal Rebellion 1855&ndash;1856: The Call of &#7788;h&#7841;kur</em>. London: Routledge India. <a href="https://doi.org/10.4324/b23196" target="_blank" rel="noopener">DOI</a></li>
@@ -462,9 +566,6 @@
   </div>
 </section>
 
-</main>
-
-
 <footer class="site-footer wos-footer">
   <div class="wrap">
     <p class="wos-footer-title">Ways of Seeing</p>
@@ -475,8 +576,10 @@
   </div>
 </footer>
 
+<noscript><p class="sp-noscript">The map needs JavaScript. Every step of the story is readable above without it.</p></noscript>
+
 <script src="assets/js/main.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
-<script src="assets/js/counter-story.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.js" defer></script>
+<script src="assets/js/story-map.js?v=3" defer></script>
 </body>
 </html>
