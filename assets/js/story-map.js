@@ -692,15 +692,57 @@
     if (!src) return;
     btn.hidden = false;
     var credit = el.getAttribute("data-sound-credit"); if (credit) btn.title = credit;
-    var a = new Audio(); a.src = src; a.loop = true; a.preload = "none"; a.volume = 0;
-    var on = false, ft, TO = 0.45;
-    function fade(to, done) {
-      clearInterval(ft);
-      ft = setInterval(function () {
-        var v = a.volume + (to > a.volume ? 0.03 : -0.03);
-        if ((to > a.volume && v >= to) || (to <= a.volume && v <= to)) { a.volume = to; clearInterval(ft); if (done) done(); }
-        else a.volume = Math.max(0, Math.min(1, v));
-      }, 60);
+    var a = new Audio(); a.src = src; a.loop = true; a.preload = "none";
+    var on = false, LEVEL = 0.5;
+    /* The sound follows the camera. Seen from far off (the globe, all of India) the song is heard from
+       a distance: muffled, wide and echoing, mostly the drum. As the camera dives toward Jharkhand the
+       filter opens and the voices come close and dry. While a reading panel is open it sits lower. */
+    var ac = null, master, lp, dry, wet, rev, pan, raf = 0, cur = null;
+    function graph() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try {
+        ac = new AC();
+        var srcN = ac.createMediaElementSource(a);
+        lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.7;
+        dry = ac.createGain(); wet = ac.createGain(); master = ac.createGain(); master.gain.value = 0;
+        rev = ac.createConvolver(); rev.buffer = room(ac, 3.2);
+        pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+        srcN.connect(lp); lp.connect(dry); lp.connect(rev); rev.connect(wet);
+        var out = pan || master; dry.connect(out); wet.connect(out); if (pan) pan.connect(master);
+        master.connect(ac.destination);
+        return true;
+      } catch (e) { ac = null; return false; }
+    }
+    function room(ctx, secs) {   /* a soft synthetic hall: decaying noise, a little darker each second */
+      var n = Math.round(ctx.sampleRate * secs), b = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (var c = 0; c < 2; c++) {
+        var d = b.getChannelData(c), lpv = 0;
+        for (var k = 0; k < n; k++) { var t = k / n; lpv += (Math.random() * 2 - 1 - lpv) * (0.5 - 0.42 * t); d[k] = lpv * Math.pow(1 - t, 2.6); }
+      }
+      return b;
+    }
+    function target() {
+      var z = map ? map.getZoom() : 4, near = Math.max(0, Math.min(1, (z - 3) / 4.5));   /* zoom 3 = far, 7.5+ = close */
+      var reading = document.body.classList.contains("sp-reading");
+      var b = map ? ((map.getBearing() % 360) + 540) % 360 - 180 : 0;
+      return {
+        cut: 380 * Math.pow(16000 / 380, near),          /* 380 Hz far -> 16 kHz close, on a log scale */
+        dry: 0.45 + 0.55 * near, wet: 0.75 - 0.6 * near,
+        pan: Math.max(-0.35, Math.min(0.35, -b / 120)),   /* turning the map turns the sound a little */
+        lvl: reading ? 0.62 : 1
+      };
+    }
+    function tick() {
+      raf = requestAnimationFrame(tick);
+      var g = target();
+      if (!cur) cur = g;
+      for (var k in g) cur[k] += (g[k] - cur[k]) * 0.06;  /* ~0.3 s glide, so jumps never click */
+      var t = ac.currentTime;
+      lp.frequency.setTargetAtTime(cur.cut, t, 0.05);
+      dry.gain.setTargetAtTime(cur.dry, t, 0.05); wet.gain.setTargetAtTime(cur.wet, t, 0.05);
+      if (pan) pan.pan.setTargetAtTime(cur.pan, t, 0.05);
+      master.gain.setTargetAtTime(on ? LEVEL * cur.lvl : 0, t, on ? 0.5 : 0.25);
     }
     function show() {
       btn.setAttribute("aria-pressed", String(on)); btn.classList.toggle("is-on", on);
@@ -710,15 +752,33 @@
       clearTimeout(show.t); cap.classList.remove("is-faded");
       if (on && cap.textContent) show.t = setTimeout(function () { cap.classList.add("is-faded"); }, 6000);
     }
-    function start() { return a.play().then(function () { fade(TO); }); }
+    var ft;
+    function plainFade(to, done) {   /* fallback where Web Audio is missing: volume only */
+      clearInterval(ft);
+      ft = setInterval(function () {
+        var v = a.volume + (to > a.volume ? 0.03 : -0.03);
+        if ((to > a.volume && v >= to) || (to <= a.volume && v <= to)) { a.volume = to; clearInterval(ft); if (done) done(); }
+        else a.volume = Math.max(0, Math.min(1, v));
+      }, 60);
+    }
+    function start() {
+      if (!ac && !graph()) { a.volume = 0; return a.play().then(function () { plainFade(0.45); }); }
+      return (ac.state === "suspended" ? ac.resume() : Promise.resolve()).then(function () { return a.play(); })
+        .then(function () { if (!raf) tick(); });
+    }
+    function stop() {
+      if (!ac) { plainFade(0, function () { a.pause(); }); return; }
+      clearTimeout(stop.t); stop.t = setTimeout(function () { if (!on) { a.pause(); cancelAnimationFrame(raf); raf = 0; } }, 1200);
+    }
     btn.addEventListener("click", function () {
       on = !on; show();
       if (on) start().catch(function () { on = false; show(); });
-      else fade(0, function () { a.pause(); });
+      else stop();
     });
     document.addEventListener("visibilitychange", function () {
       if (!on) return;
-      if (document.hidden) fade(0, function () { a.pause(); }); else start().catch(function () {});
+      if (document.hidden) { if (ac) ac.suspend(); else plainFade(0, function () { a.pause(); }); }
+      else start().catch(function () {});
     });
   }
 
