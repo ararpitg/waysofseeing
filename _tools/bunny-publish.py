@@ -328,7 +328,8 @@ def main():
     s.add_argument("--thumbnail-time", type=float); s.add_argument("--no-wait", action="store_true")
 
     s = sub.add_parser("patch", help="patch the site for a video already in the library")
-    s.add_argument("--id", required=True); s.add_argument("--guid", required=True); s.add_argument("--title")
+    s.add_argument("--id", required=True); s.add_argument("--guid", required=True)
+    s.add_argument("--title", help="title as it appears on screening.html, if it differs from the catalog record")
 
     s = sub.add_parser("list", help="list library videos"); s.add_argument("--search")
     s = sub.add_parser("status", help="encoding status of one video"); s.add_argument("guid")
@@ -352,9 +353,9 @@ def main():
         recs = {r["id"]: r for r in node_records()}
         if a.id not in recs:
             sys.exit(f"{a.id} is not in wos-data.js. Add the catalog record first, then run publish.")
-        title = a.title or recs[a.id]["title"]
-        guid = upload(a.file, title, lib, key, a.thumbnail_time, wait=not a.no_wait, dry_run=a.dry_run)
-        patch_site(a.id, guid, lib, a.dry_run, title)
+        bunny_title = a.title or recs[a.id]["title"]  # the library label; the site is matched by catalog title
+        guid = upload(a.file, bunny_title, lib, key, a.thumbnail_time, wait=not a.no_wait, dry_run=a.dry_run)
+        patch_site(a.id, guid, lib, a.dry_run)
 
 
 if __name__ == "__main__":

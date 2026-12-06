@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-12",
+ "generated": "2026-12-06",
  "note": "District level only. A film resolves to a district only where the film or its catalog record names the place; 'provisional' marks a district the author infers and has not yet confirmed from the film. Off-map films are listed, not drawn. Extras are films not yet in the catalog.",
  "groups": {
   "akhra": "AKHRA, Ranchi",
@@ -248,8 +248,8 @@
    "description": "Lac cultivation and livelihoods in Bhanupratappur, following the inoculation process at the center of the region's lac economy.",
    "thumb": "assets/img/film/inoculating-lac-still.jpg",
    "access": "open",
-   "url": "https://www.youtube.com/watch?v=niLY3TEyXpY",
-   "urlLabel": "Watch on YouTube",
+   "url": "https://player.mediadelivery.net/play/766686/3a1f3bdb-4aa7-4d1d-8a28-9a6406d3a868",
+   "urlLabel": "Watch",
    "catalog": "catalog.html#WOS-004",
    "group": "curator",
    "districts": [],

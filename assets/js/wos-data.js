@@ -50,9 +50,9 @@ window.WOS_RECORDS = [
   },
   {
     id: "WOS-004", curator: true, type: "film", title: "Inoculating Lac", creator: "Arpit Gaind (cinematographer, editor); produced by the Centre for Development Practice, Ambedkar University Delhi",
-    year: "2019", region: "Chhattisgarh", coverage: "Bhanupratappur, Chhattisgarh", format: "Documentary",
+    year: "2019", region: "Chhattisgarh", coverage: "Bhanupratappur, Chhattisgarh", format: "Documentary, 4 min 37 sec",
     paths: ["nature"], subjects: ["lac cultivation", "forest livelihoods"],
-    access: "open", url: "https://www.youtube.com/watch?v=niLY3TEyXpY", urlLabel: "Watch on YouTube",
+    access: "open", url: "https://player.mediadelivery.net/play/766686/3a1f3bdb-4aa7-4d1d-8a28-9a6406d3a868", urlLabel: "Watch", bunny: "766686/3a1f3bdb-4aa7-4d1d-8a28-9a6406d3a868",
     thumb: "assets/img/film/inoculating-lac-still.jpg",
     description: "Lac cultivation and livelihoods in Bhanupratappur, following the inoculation process at the center of the region's lac economy."
   },
