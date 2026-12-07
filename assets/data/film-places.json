@@ -325,6 +325,16 @@
    "funder": "development",
    "institution": null
   },
+  "WOS-126": {
+   "group": "curator",
+   "districts": [
+    "Pashchimi Singhbhum (West Singhbhum)"
+   ],
+   "provisional": false,
+   "theme": "memory",
+   "funder": "independent",
+   "institution": null
+  },
   "WOS-114": {
    "group": "curator",
    "districts": [],

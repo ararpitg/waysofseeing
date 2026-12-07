@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29",
+ "generated": "2026-12-07",
  "note": "District level only. Films are placed only where their own record names a district; films that address a tribe or a practice are listed, not placed.",
  "maker_types": {
   "collective": {
@@ -4282,6 +4282,33 @@
    "catalog": null,
    "source": "Samvaad programme pages, tatasteel.com",
    "provisional": true,
+   "series": false
+  },
+  {
+   "id": "WOS-126",
+   "title": "Jayar: A Place for Burial",
+   "year": "2026",
+   "maker": "The people of Turibasa and Arpit Gaind (camera); Arpit Gaind (editor); local archives from Gunaram Deogham",
+   "maker_type": "independent",
+   "funder": null,
+   "funder_category": "independent",
+   "type": "documentary",
+   "theme": "memory",
+   "unit": "culture or person",
+   "community": null,
+   "districts": [
+    "Pashchimi Singhbhum (West Singhbhum)"
+   ],
+   "beyond": null,
+   "language": "Ho, Hindi",
+   "description": "A village in Kolhan asked for a film so that the next generation would learn. Three cameras made it: the village filmed what it needed, I filmed the village, and the village filmed me filming them. A burial, the stones by the lake, the Baa Parab dance, and the lake I wanted, which to the people I was filming with was only water.",
+   "thumb": "assets/img/film/jayar-still.jpg",
+   "points": [],
+   "url": "https://player.mediadelivery.net/play/766686/047adffa-da64-473e-bf6d-9e78774be0a7",
+   "urlLabel": "Watch",
+   "catalog": "catalog.html#WOS-126",
+   "source": "Ways of Seeing catalog",
+   "provisional": false,
    "series": false
   }
  ]
