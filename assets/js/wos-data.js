@@ -57,6 +57,15 @@ window.WOS_RECORDS = [
     description: "Lac cultivation and livelihoods in Bhanupratappur, following the inoculation process at the center of the region's lac economy."
   },
   {
+    id: "WOS-126", curator: true, type: "film", title: "Jayar: A Place for Burial", creator: "The people of Turibasa and Arpit Gaind (camera); Arpit Gaind (editor); local archives from Gunaram Deogham",
+    year: "2026", region: "Jharkhand", coverage: "Turibasa, Kolhan (West Singhbhum district), Jharkhand", language: "Ho, Hindi (English subtitles)", format: "Documentary, 15 min 17 sec",
+    paths: ["culture", "method"], subjects: ["Ho community", "burial rites and memorial stones", "Baa Parab", "Warang Chiti", "participatory filmmaking", "the camera handed over"],
+    access: "request",
+    thumb: "assets/img/film/jayar-still.jpg",
+    description: "A village in Kolhan asked for a film so that the next generation would learn. Three cameras made it: the village filmed what it needed, I filmed the village, and the village filmed me filming them. A burial, the stones by the lake, the Baa Parab dance, and the lake I wanted, which to the people I was filming with was only water.",
+    note: "Recut in 2026 to fifteen minutes from the 46-minute film made in 2016–2017 during the MPhil action research project at the Centre for Development Practice, Ambedkar University Delhi; a different version was submitted for the MPhil. Streaming link to follow once the speakers and camera operators have confirmed how they wish to be named."
+  },
+  {
     id: "WOS-005", curator: true, type: "audio", title: "In Conversation with Michelle Caswell: Community Archives, SAADA, and Liberatory Memory Work", creator: "Arpit Gaind, with Michelle Caswell",
     year: "2022", region: "Global", coverage: "Los Angeles", format: "Podcast episode, c. 50 min (Ways of Seeing: Conversations, episode 1)",
     paths: ["archives"], subjects: ["community archives", "digital archives", "SAADA", "post-custodial archives", "liberatory memory work"],
